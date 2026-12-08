@@ -1,6 +1,8 @@
 
 import 'package:flutter/material.dart';
 
+import 'game_screen.dart';
+
 class MainMenu extends StatelessWidget {
   const MainMenu({super.key});
 
@@ -42,13 +44,19 @@ class MainMenu extends StatelessWidget {
               _menuButton(
                 icon: Icons.play_arrow_rounded,
                 title: 'شروع بازی',
-                onTap: () {},
+                onTap: (context) {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const GameScreen(),
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 12),
               _menuButton(
                 icon: Icons.emoji_events_outlined,
                 title: 'رکوردها',
-                onTap: () {},
+                onTap: null,
               ),
               const SizedBox(height: 12),
               _menuButton(
@@ -60,7 +68,7 @@ class MainMenu extends StatelessWidget {
               _menuButton(
                 icon: Icons.settings_outlined,
                 title: 'تنظیمات',
-                onTap: () {},
+                onTap: null,
               ),
               const Spacer(),
               const Text(
@@ -81,21 +89,25 @@ class MainMenu extends StatelessWidget {
   static Widget _menuButton({
     required IconData icon,
     required String title,
-    required VoidCallback? onTap,
+    required void Function(BuildContext context)? onTap,
   }) {
     return SizedBox(
       width: double.infinity,
       height: 58,
       child: OutlinedButton.icon(
-        onPressed: onTap,
-        icon: Icon(icon, color: onTap == null ? Colors.white24 : accent),
+        onPressed: onTap == null ? null : () => onTap(context),
+        icon: Icon(
+          icon,
+          color: onTap == null ? Colors.white24 : accent,
+        ),
         label: Text(title),
         style: OutlinedButton.styleFrom(
           foregroundColor: Colors.white,
           disabledForegroundColor: Colors.white24,
           side: BorderSide(
-            color:
-                onTap == null ? Colors.white12 : accent.withValues(alpha: 0.4),
+            color: onTap == null
+                ? Colors.white12
+                : accent.withValues(alpha: 0.4),
           ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
