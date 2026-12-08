@@ -44,7 +44,7 @@ class MainMenu extends StatelessWidget {
               _menuButton(
                 icon: Icons.play_arrow_rounded,
                 title: 'شروع بازی',
-                onTap: (context) {
+                onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const GameScreen(),
@@ -89,13 +89,13 @@ class MainMenu extends StatelessWidget {
   static Widget _menuButton({
     required IconData icon,
     required String title,
-    required void Function(BuildContext context)? onTap,
+    required VoidCallback? onTap,
   }) {
     return SizedBox(
       width: double.infinity,
       height: 58,
       child: OutlinedButton.icon(
-        onPressed: onTap == null ? null : () => onTap(context),
+        onPressed: onTap,
         icon: Icon(
           icon,
           color: onTap == null ? Colors.white24 : accent,
