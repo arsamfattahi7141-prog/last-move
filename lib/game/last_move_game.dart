@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flame/game.dart';
 
+import 'ball.dart';
 import 'game_session.dart';
 
 class LastMoveGame extends FlameGame {
@@ -16,7 +17,14 @@ class LastMoveGame extends FlameGame {
   @override
   Future<void> onLoad() async {
     await super.onLoad();
+
     session.start();
+
+    add(
+      Ball(
+        position: size / 2,
+      ),
+    );
   }
 
   @override
