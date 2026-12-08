@@ -24,6 +24,7 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
     add(
       Ball(
         position: size / 2,
+        onHit: session.finish,
       ),
     );
 
