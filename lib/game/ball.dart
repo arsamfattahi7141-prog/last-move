@@ -2,8 +2,9 @@
 import 'dart:ui';
 
 import 'package:flame/components.dart';
+import 'package:flame/events.dart';
 
-class Ball extends CircleComponent {
+class Ball extends CircleComponent with DragCallbacks {
   Ball({
     required Vector2 position,
   }) : super(
@@ -12,4 +13,10 @@ class Ball extends CircleComponent {
           anchor: Anchor.center,
           paint: Paint()..color = const Color(0xFF55D6BE),
         );
+
+  @override
+  void onDragUpdate(DragUpdateEvent event) {
+    position.x += event.localDelta.x;
+  }
 }
+
