@@ -12,7 +12,7 @@ class GameScreen extends StatefulWidget {
 }
 
 class _GameScreenState extends State<GameScreen> {
-  late final LastMoveGame game;
+  late LastMoveGame game;
 
   @override
   void initState() {
