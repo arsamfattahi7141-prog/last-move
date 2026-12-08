@@ -3,8 +3,10 @@ import 'dart:ui';
 
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
+import 'package:flame/game.dart';
 
-class Ball extends CircleComponent with DragCallbacks {
+class Ball extends CircleComponent
+    with DragCallbacks, HasGameReference<FlameGame> {
   Ball({
     required Vector2 position,
   }) : super(
@@ -16,7 +18,11 @@ class Ball extends CircleComponent with DragCallbacks {
 
   @override
   void onDragUpdate(DragUpdateEvent event) {
-    position.x += event.localDelta.x;
+    final newX = position.x + event.localDelta.x;
+
+    position.x = newX.clamp(
+      radius,
+      game.size.x - radius,
+    );
   }
 }
-
