@@ -13,8 +13,11 @@ class Ball extends CircleComponent
         DragCallbacks,
         CollisionCallbacks,
         HasGameReference<FlameGame> {
+  final void Function() onHit;
+
   Ball({
     required Vector2 position,
+    required this.onHit,
   }) : super(
           radius: 14,
           position: position,
@@ -46,6 +49,7 @@ class Ball extends CircleComponent
     super.onCollisionStart(intersectionPoints, other);
 
     if (other is Obstacle) {
+      onHit();
       game.pauseEngine();
     }
   }
