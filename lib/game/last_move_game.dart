@@ -1,10 +1,12 @@
 
+
 import 'dart:ui';
 
 import 'package:flame/game.dart';
 
 import 'ball.dart';
 import 'game_session.dart';
+import 'obstacle.dart';
 
 class LastMoveGame extends FlameGame {
   final GameSession session = GameSession();
@@ -23,6 +25,20 @@ class LastMoveGame extends FlameGame {
     add(
       Ball(
         position: size / 2,
+      ),
+    );
+
+    add(
+      Obstacle(
+        position: Vector2(size.x / 2, size.y * 0.3),
+        obstacleSize: Vector2(100, 18),
+      ),
+    );
+
+    add(
+      Obstacle(
+        position: Vector2(size.x / 2, size.y * 0.7),
+        obstacleSize: Vector2(100, 18),
       ),
     );
   }
