@@ -1,4 +1,5 @@
 
+import 'dart:math';
 import 'dart:ui';
 
 import 'package:flame/components.dart';
@@ -8,6 +9,9 @@ import 'package:flame/game.dart';
 class Obstacle extends RectangleComponent
     with HasGameReference<FlameGame> {
   static const double speed = 180;
+  static const double horizontalMargin = 60;
+
+  static final Random _random = Random();
 
   final VoidCallback? onPassed;
 
@@ -36,6 +40,20 @@ class Obstacle extends RectangleComponent
 
     if (position.y > game.size.y + size.y) {
       position.y = -size.y;
+
+      final minX = min(
+        horizontalMargin,
+        game.size.x / 2,
+      );
+
+      final maxX = max(
+        minX,
+        game.size.x - horizontalMargin,
+      );
+
+      position.x = minX +
+          _random.nextDouble() * (maxX - minX);
+
       onPassed?.call();
     }
   }
