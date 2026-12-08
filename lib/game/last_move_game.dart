@@ -31,6 +31,9 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
       Obstacle(
         position: Vector2(size.x / 2, size.y * 0.3),
         obstacleSize: Vector2(100, 18),
+        onPassed: () {
+          session.addScore(1);
+        },
       ),
     );
 
@@ -38,6 +41,9 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
       Obstacle(
         position: Vector2(size.x / 2, size.y * 0.7),
         obstacleSize: Vector2(100, 18),
+        onPassed: () {
+          session.addScore(1);
+        },
       ),
     );
   }
@@ -56,4 +62,3 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
     session.update(dt);
   }
 }
-
