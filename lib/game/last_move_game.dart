@@ -2,7 +2,6 @@
 import 'dart:ui';
 
 import 'package:flame/game.dart';
-import 'package:flame/collisions.dart';
 
 import 'ball.dart';
 import 'game_session.dart';
