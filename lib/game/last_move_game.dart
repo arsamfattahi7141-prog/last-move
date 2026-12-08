@@ -18,13 +18,12 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
   @override
   Future<void> onLoad() async {
     await super.onLoad();
-
     session.start();
 
     add(
       Ball(
         position: size / 2,
-        onHit: session.finish,
+        onHit: handleBallHit,
       ),
     );
 
@@ -43,9 +42,18 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
     );
   }
 
+  void handleBallHit() {
+    if (!session.isPlaying) return;
+
+    session.finish();
+    overlays.add('gameOver');
+    pauseEngine();
+  }
+
   @override
   void update(double dt) {
     super.update(dt);
     session.update(dt);
   }
 }
+
