@@ -2,12 +2,13 @@
 import 'dart:ui';
 
 import 'package:flame/game.dart';
+import 'package:flame/collisions.dart';
 
 import 'ball.dart';
 import 'game_session.dart';
 import 'obstacle.dart';
 
-class LastMoveGame extends FlameGame {
+class LastMoveGame extends FlameGame with HasCollisionDetection {
   final GameSession session = GameSession();
 
   @override
