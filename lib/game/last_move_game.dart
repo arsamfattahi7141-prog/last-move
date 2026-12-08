@@ -1,8 +1,9 @@
 
-import 'dart:ui';
+import 'dart:ui' show Color;
 
 import 'package:flame/components.dart';
 import 'package:flame/game.dart';
+import 'package:flutter/material.dart' show TextStyle, FontWeight;
 
 import 'ball.dart';
 import 'game_session.dart';
