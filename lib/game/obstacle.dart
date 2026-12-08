@@ -9,9 +9,12 @@ class Obstacle extends RectangleComponent
     with HasGameReference<FlameGame> {
   static const double speed = 180;
 
+  final VoidCallback? onPassed;
+
   Obstacle({
     required Vector2 position,
     required Vector2 obstacleSize,
+    this.onPassed,
   }) : super(
           position: position,
           size: obstacleSize,
@@ -33,6 +36,7 @@ class Obstacle extends RectangleComponent
 
     if (position.y > game.size.y + size.y) {
       position.y = -size.y;
+      onPassed?.call();
     }
   }
 }
