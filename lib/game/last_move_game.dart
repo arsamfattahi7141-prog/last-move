@@ -14,3 +14,4 @@ class LastMoveGame extends FlameGame {
     await super.onLoad();
   }
 }
+
