@@ -1,6 +1,7 @@
 
 import 'dart:ui';
 
+import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 
 import 'ball.dart';
@@ -9,6 +10,8 @@ import 'obstacle.dart';
 
 class LastMoveGame extends FlameGame with HasCollisionDetection {
   final GameSession session = GameSession();
+
+  late final TextComponent scoreText;
 
   @override
   Color backgroundColor() {
@@ -19,6 +22,20 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
   Future<void> onLoad() async {
     await super.onLoad();
     session.start();
+
+    scoreText = TextComponent(
+      text: 'SCORE: 0',
+      position: Vector2(16, 16),
+      textRenderer: TextPaint(
+        style: const TextStyle(
+          color: Color(0xFF55D6BE),
+          fontSize: 24,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+
+    add(scoreText);
 
     add(
       Ball(
@@ -60,5 +77,6 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
   void update(double dt) {
     super.update(dt);
     session.update(dt);
+    scoreText.text = 'SCORE: ${session.score}';
   }
 }
