@@ -94,7 +94,8 @@ class MainMenu extends StatelessWidget {
           foregroundColor: Colors.white,
           disabledForegroundColor: Colors.white24,
           side: BorderSide(
-            color: onTap == null ? Colors.white12 : accent.withValues(alpha: 0.4),
+            color:
+                onTap == null ? Colors.white12 : accent.withValues(alpha: 0.4),
           ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
