@@ -1,3 +1,4 @@
+
 import 'dart:ui';
 
 import 'package:flame/game.dart';
@@ -22,20 +23,5 @@ class LastMoveGame extends FlameGame {
   void update(double dt) {
     super.update(dt);
     session.update(dt);
-  }
-
-  void pauseGame() {
-    session.pause();
-    pauseEngine();
-  }
-
-  void resumeGame() {
-    session.resume();
-    resumeEngine();
-  }
-
-  void endGame() {
-    session.finish();
-    pauseEngine();
   }
 }
