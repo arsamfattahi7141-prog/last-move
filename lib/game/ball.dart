@@ -4,9 +4,15 @@ import 'dart:ui';
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flame/game.dart';
+import 'package:flame/collisions.dart';
+
+import 'obstacle.dart';
 
 class Ball extends CircleComponent
-    with DragCallbacks, HasGameReference<FlameGame> {
+    with
+        DragCallbacks,
+        CollisionCallbacks,
+        HasGameReference<FlameGame> {
   Ball({
     required Vector2 position,
   }) : super(
@@ -17,6 +23,12 @@ class Ball extends CircleComponent
         );
 
   @override
+  Future<void> onLoad() async {
+    await super.onLoad();
+    add(CircleHitbox());
+  }
+
+  @override
   void onDragUpdate(DragUpdateEvent event) {
     final newX = position.x + event.localDelta.x;
 
@@ -24,5 +36,17 @@ class Ball extends CircleComponent
       radius,
       game.size.x - radius,
     );
+  }
+
+  @override
+  void onCollisionStart(
+    Set<Vector2> intersectionPoints,
+    PositionComponent other,
+  ) {
+    super.onCollisionStart(intersectionPoints, other);
+
+    if (other is Obstacle) {
+      game.pauseEngine();
+    }
   }
 }
