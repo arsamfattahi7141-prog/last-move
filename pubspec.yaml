@@ -1,3 +1,4 @@
+
 name: last_move
 description: Last Move mobile game by aVaJ.LaB.
 publish_to: "none"
@@ -10,6 +11,7 @@ dependencies:
   flutter:
     sdk: flutter
   flame: ^1.38.2
+  shared_preferences: ^2.5.3
 
 dev_dependencies:
   flutter_test:
