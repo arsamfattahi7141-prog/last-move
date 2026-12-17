@@ -38,11 +38,7 @@ void main() {
         data.dailyMissionProgress['play_games'],
         mission.target,
       );
-
-      expect(
-        data.totalCoins,
-        15 + mission.reward,
-      );
+      expect(data.totalCoins, 15 + mission.reward);
     });
 
     test('rewards score mission only once', () async {
@@ -57,11 +53,7 @@ void main() {
         data.dailyMissionProgress['reach_score'],
         mission.target,
       );
-
-      expect(
-        data.totalCoins,
-        45 + mission.reward,
-      );
+      expect(data.totalCoins, 45 + mission.reward);
     });
 
     test('accumulates total score mission progress', () async {
@@ -78,10 +70,9 @@ void main() {
         mission.target,
       );
 
-      expect(
-        data.totalCoins,
-        50 + mission.reward,
-      );
+      // 50 game coins + 60 play reward
+      // + 80 single-score reward + 100 total-score reward.
+      expect(data.totalCoins, 290);
     });
 
     test('updates high score without losing previous record', () async {
