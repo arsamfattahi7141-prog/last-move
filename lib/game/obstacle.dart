@@ -1,4 +1,3 @@
-
 import 'dart:math';
 import 'dart:ui';
 
@@ -23,12 +22,31 @@ class Obstacle extends RectangleComponent
           position: position,
           size: obstacleSize,
           anchor: Anchor.center,
-          paint: Paint()..color = const Color(0xFF6C8CFF),
+          paint: Paint()..color = const Color(0xFFB49A62),
         );
 
   @override
   Future<void> onLoad() async {
     await super.onLoad();
+
+    add(
+      RectangleComponent(
+        position: Vector2(size.x * 0.25, size.y / 2),
+        size: Vector2(size.x * 0.12, size.y * 0.7),
+        anchor: Anchor.center,
+        paint: Paint()..color = const Color(0xFF393A38),
+      ),
+    );
+
+    add(
+      RectangleComponent(
+        position: Vector2(size.x * 0.75, size.y / 2),
+        size: Vector2(size.x * 0.12, size.y * 0.7),
+        anchor: Anchor.center,
+        paint: Paint()..color = const Color(0xFF393A38),
+      ),
+    );
+
     add(RectangleHitbox());
   }
 
