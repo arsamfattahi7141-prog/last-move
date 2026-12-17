@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:ui' show Color, Paint;
 
 import 'package:flame/components.dart';
@@ -13,6 +14,9 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
 
   late final TextComponent scoreText;
   Ball? _ball;
+
+  double _difficultyTimer = 0;
+  double _currentSpeed = 300;
 
   @override
   Color backgroundColor() {
@@ -68,7 +72,7 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
     add(scoreText);
 
     _ball = Ball(
-      position: size / 2,
+      position: Vector2(size.x / 2, size.y * 0.78),
       onHit: handleBallHit,
     );
 
@@ -76,7 +80,7 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
 
     add(
       Obstacle(
-        position: Vector2(size.x / 2, size.y * 0.3),
+        position: Vector2(size.x / 2, size.y * 0.25),
         obstacleSize: Vector2(100, 18),
         onPassed: () {
           session.addScore(1);
@@ -86,7 +90,7 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
 
     add(
       Obstacle(
-        position: Vector2(size.x / 2, size.y * 0.7),
+        position: Vector2(size.x / 2, size.y * 0.55),
         obstacleSize: Vector2(100, 18),
         onPassed: () {
           session.addScore(1);
@@ -110,7 +114,24 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
   @override
   void update(double dt) {
     super.update(dt);
+
+    if (!session.isPlaying) return;
+
     session.update(dt);
+
+    _difficultyTimer += dt;
+
+    if (_difficultyTimer >= 5) {
+      _difficultyTimer = 0;
+      _currentSpeed = min(_currentSpeed + 20, 600);
+    }
+
+    for (final component in children) {
+      if (component is Obstacle) {
+        component.setSpeed(_currentSpeed);
+      }
+    }
+
     scoreText.text = 'SCORE: ${session.score}';
   }
 }
