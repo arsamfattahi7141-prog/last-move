@@ -1,4 +1,3 @@
-
 name: Build Last Move APK
 
 on:
@@ -24,6 +23,10 @@ jobs:
       - name: Generate Android project
         run: flutter create --platforms=android --project-name last_move .
 
+      - name: Set Android app display name
+        run: |
+          sed -i 's/android:label="last_move"/android:label="Last Move"/' android/app/src/main/AndroidManifest.xml
+
       - name: Install dependencies
         run: flutter pub get
 
@@ -33,13 +36,17 @@ jobs:
       - name: Run tests
         run: flutter test
 
-      - name: Build Debug APK
+      - name: Build APK
         run: flutter build apk --debug
+
+      - name: Rename APK
+        run: |
+          cp build/app/outputs/flutter-apk/app-debug.apk build/app/outputs/flutter-apk/last-move.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Last-Move-Test-APK
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: Last-Move-APK
+          path: build/app/outputs/flutter-apk/last-move.apk
           if-no-files-found: error
           retention-days: 7
