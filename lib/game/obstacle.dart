@@ -4,7 +4,6 @@ import 'dart:ui';
 import 'package:flame/components.dart';
 import 'package:flame/collisions.dart';
 import 'package:flame/game.dart';
-import 'package:flutter/foundation.dart' show VoidCallback;
 
 class Obstacle extends RectangleComponent
     with HasGameReference<FlameGame> {
@@ -12,7 +11,7 @@ class Obstacle extends RectangleComponent
 
   static final Random _random = Random();
 
-  final VoidCallback? onPassed;
+  final void Function()? onPassed;
 
   double _speed = 300;
 
@@ -67,11 +66,7 @@ class Obstacle extends RectangleComponent
 
       final halfWidth = size.x / 2;
 
-      final minX = max(
-        horizontalMargin,
-        halfWidth,
-      );
-
+      final minX = max(horizontalMargin, halfWidth);
       final maxX = min(
         game.size.x - horizontalMargin,
         game.size.x - halfWidth,
