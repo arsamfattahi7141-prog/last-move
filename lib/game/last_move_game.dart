@@ -7,7 +7,7 @@ import 'package:flame/game.dart';
 import 'package:flutter/material.dart' show TextStyle, FontWeight;
 
 import '../services/save_service.dart';
-import 'game_save_data.dart';
+import '../services/mission_service.dart';
 import 'skin_catalog.dart';
 import 'ball.dart';
 import 'game_session.dart';
@@ -16,6 +16,7 @@ import 'obstacle.dart';
 class LastMoveGame extends FlameGame with HasCollisionDetection {
   final GameSession session = GameSession();
   final SaveService _saveService = SaveService();
+  final MissionService _missionService = MissionService();
 
   late final TextComponent scoreText;
   Ball? _ball;
@@ -130,27 +131,13 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
   }
 
   Future<void> _saveGameResult() async {
-    final oldData = await _saveService.load();
-
-    final earnedCoins = session.score;
-
-    final newData = GameSaveData(
-      schemaVersion: oldData.schemaVersion,
-      highScore: max(oldData.highScore, session.score),
-      totalCoins: oldData.totalCoins + earnedCoins,
-      gamesPlayed: oldData.gamesPlayed + 1,
-      unlockedSkins: oldData.unlockedSkins,
-      ownedSkins: oldData.ownedSkins,
-      selectedSkinId: oldData.selectedSkinId,
-      completedMissions: oldData.completedMissions,
-      dailyMissionProgress: oldData.dailyMissionProgress,
-      dailyMissionDate: oldData.dailyMissionDate,
-      soundEnabled: oldData.soundEnabled,
-      vibrationEnabled: oldData.vibrationEnabled,
-      controlSensitivity: oldData.controlSensitivity,
-    );
-
-    await _saveService.save(newData);
+    try {
+      await _missionService.recordGameResult(
+        score: session.score,
+      );
+    } catch (error) {
+      // خطای ذخیره‌سازی نباید اجرای صفحه پایان بازی را متوقف کند.
+    }
   }
 
   void _checkObstacleCollisions() {
