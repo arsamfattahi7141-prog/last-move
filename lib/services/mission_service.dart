@@ -46,13 +46,15 @@ class MissionService {
   Future<GameSaveData> recordGameResult({
     required int score,
   }) async {
-    var data = await prepareDailyMissions();
+    final data = await prepareDailyMissions();
+
+    final safeScore = score < 0 ? 0 : score;
 
     final progress = Map<String, int>.from(
       data.dailyMissionProgress,
     );
 
-    var earnedCoins = score > 0 ? score : 0;
+    var earnedCoins = safeScore;
     var completedCount = data.completedMissions;
 
     for (final mission in MissionCatalog.dailyMissions) {
@@ -65,11 +67,16 @@ class MissionService {
           break;
 
         case 'reach_score':
-          updated = score.clamp(0, mission.target);
+          updated = current > safeScore
+              ? current
+              : safeScore.clamp(0, mission.target);
           break;
 
         case 'earn_points':
-          updated = (current + score).clamp(0, mission.target);
+          updated = (current + safeScore).clamp(
+            0,
+            mission.target,
+          );
           break;
       }
 
@@ -84,8 +91,8 @@ class MissionService {
 
     final newData = GameSaveData(
       schemaVersion: data.schemaVersion,
-      highScore: score > data.highScore
-          ? score
+      highScore: safeScore > data.highScore
+          ? safeScore
           : data.highScore,
       totalCoins: data.totalCoins + earnedCoins,
       gamesPlayed: data.gamesPlayed + 1,
