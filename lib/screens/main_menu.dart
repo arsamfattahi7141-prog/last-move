@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'game_screen.dart';
 import 'records_screen.dart';
 import 'shop_screen.dart';
+import 'missions_screen.dart';
 
 class MainMenu extends StatelessWidget {
   const MainMenu({super.key});
@@ -91,6 +92,18 @@ class MainMenu extends StatelessWidget {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const ShopScreen(),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 12),
+              _menuButton(
+                icon: Icons.assignment_outlined,
+                title: 'مأموریت‌های روزانه',
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const MissionsScreen(),
                     ),
                   );
                 },
