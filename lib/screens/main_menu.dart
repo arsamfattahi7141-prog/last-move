@@ -1,6 +1,8 @@
+
 import 'package:flutter/material.dart';
 
 import 'game_screen.dart';
+import 'records_screen.dart';
 
 class MainMenu extends StatelessWidget {
   const MainMenu({super.key});
@@ -20,7 +22,6 @@ class MainMenu extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const Spacer(),
-
               Container(
                 width: 104,
                 height: 104,
@@ -38,9 +39,7 @@ class MainMenu extends StatelessWidget {
                   size: 58,
                 ),
               ),
-
               const SizedBox(height: 24),
-
               const Text(
                 'LAST MOVE',
                 style: TextStyle(
@@ -50,9 +49,7 @@ class MainMenu extends StatelessWidget {
                   letterSpacing: 4,
                 ),
               ),
-
               const SizedBox(height: 10),
-
               const Text(
                 'A game by aVaJ.LaB',
                 style: TextStyle(
@@ -61,9 +58,7 @@ class MainMenu extends StatelessWidget {
                   letterSpacing: 1,
                 ),
               ),
-
               const Spacer(),
-
               _menuButton(
                 icon: Icons.play_arrow_rounded,
                 title: 'شروع بازی',
@@ -75,33 +70,31 @@ class MainMenu extends StatelessWidget {
                   );
                 },
               ),
-
               const SizedBox(height: 12),
-
               _menuButton(
                 icon: Icons.emoji_events_outlined,
                 title: 'رکوردها',
-                onTap: null,
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const RecordsScreen(),
+                    ),
+                  );
+                },
               ),
-
               const SizedBox(height: 12),
-
               _menuButton(
                 icon: Icons.storefront_outlined,
                 title: 'فروشگاه',
                 onTap: null,
               ),
-
               const SizedBox(height: 12),
-
               _menuButton(
                 icon: Icons.settings_outlined,
                 title: 'تنظیمات',
                 onTap: null,
               ),
-
               const Spacer(),
-
               const Text(
                 'VERSION 1.0.0',
                 style: TextStyle(
@@ -110,9 +103,7 @@ class MainMenu extends StatelessWidget {
                   letterSpacing: 2,
                 ),
               ),
-
               const SizedBox(height: 8),
-
               const Text(
                 'aVaJ.LaB',
                 style: TextStyle(
