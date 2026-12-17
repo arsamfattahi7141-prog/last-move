@@ -1,5 +1,4 @@
-
-import 'dart:ui' show Color;
+import 'dart:ui' show Color, Paint;
 
 import 'package:flame/components.dart';
 import 'package:flame/game.dart';
