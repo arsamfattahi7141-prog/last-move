@@ -2,17 +2,11 @@
 import 'dart:ui';
 
 import 'package:flame/components.dart';
-import 'package:flame/events.dart';
-import 'package:flame/game.dart';
 import 'package:flame/collisions.dart';
 
 import 'obstacle.dart';
 
-class Ball extends CircleComponent
-    with
-        DragCallbacks,
-        CollisionCallbacks,
-        HasGameReference<FlameGame> {
+class Ball extends CircleComponent with CollisionCallbacks {
   final void Function() onHit;
 
   Ball({
@@ -22,7 +16,7 @@ class Ball extends CircleComponent
           radius: 14,
           position: position,
           anchor: Anchor.center,
-          paint: Paint()..color = const Color(0xFF55D6BE),
+          paint: Paint()..color = const Color(0xFFF0E8D8),
         );
 
   @override
@@ -31,14 +25,13 @@ class Ball extends CircleComponent
     add(CircleHitbox());
   }
 
-  @override
-  void onDragUpdate(DragUpdateEvent event) {
-    final newX = position.x + event.localDelta.x;
+  void moveHorizontally(double deltaX, double gameWidth) {
+    final newX = position.x + deltaX;
 
     position.x = newX.clamp(
       radius,
-      game.size.x - radius,
-    );
+      gameWidth - radius,
+    ).toDouble();
   }
 
   @override
@@ -50,7 +43,6 @@ class Ball extends CircleComponent
 
     if (other is Obstacle) {
       onHit();
-      game.pauseEngine();
     }
   }
 }
