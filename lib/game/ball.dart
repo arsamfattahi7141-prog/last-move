@@ -12,11 +12,14 @@ class Ball extends CircleComponent with CollisionCallbacks {
   Ball({
     required Vector2 position,
     required this.onHit,
+    Color ballColor = const Color(0xFFF0E8D8),
   }) : super(
           radius: 14,
           position: position,
           anchor: Anchor.center,
-          paint: Paint()..color = const Color(0xFFF0E8D8),
+          paint: Paint()
+            ..color = ballColor
+            ..style = PaintingStyle.fill,
         );
 
   @override
