@@ -13,10 +13,11 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
   final GameSession session = GameSession();
 
   late final TextComponent scoreText;
+  Ball? _ball;
 
   @override
   Color backgroundColor() {
-    return const Color(0xFF090D16);
+    return const Color(0xFF35383A);
   }
 
   @override
@@ -24,12 +25,41 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
     await super.onLoad();
     session.start();
 
+    add(
+      RectangleComponent(
+        position: Vector2(size.x * 0.08, size.y / 2),
+        size: Vector2(5, size.y),
+        anchor: Anchor.center,
+        paint: Paint()..color = const Color(0xFF77766F),
+      ),
+    );
+
+    add(
+      RectangleComponent(
+        position: Vector2(size.x * 0.92, size.y / 2),
+        size: Vector2(5, size.y),
+        anchor: Anchor.center,
+        paint: Paint()..color = const Color(0xFF77766F),
+      ),
+    );
+
+    for (var i = 0; i < 6; i++) {
+      add(
+        RectangleComponent(
+          position: Vector2(size.x / 2, size.y * (0.12 + i * 0.16)),
+          size: Vector2(4, 38),
+          anchor: Anchor.center,
+          paint: Paint()..color = const Color(0xFFB8B5AA),
+        ),
+      );
+    }
+
     scoreText = TextComponent(
       text: 'SCORE: 0',
       position: Vector2(16, 16),
       textRenderer: TextPaint(
         style: const TextStyle(
-          color: Color(0xFF55D6BE),
+          color: Color(0xFFF0E8D8),
           fontSize: 24,
           fontWeight: FontWeight.bold,
         ),
@@ -38,12 +68,12 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
 
     add(scoreText);
 
-    add(
-      Ball(
-        position: size / 2,
-        onHit: handleBallHit,
-      ),
+    _ball = Ball(
+      position: size / 2,
+      onHit: handleBallHit,
     );
+
+    add(_ball!);
 
     add(
       Obstacle(
@@ -64,6 +94,10 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
         },
       ),
     );
+  }
+
+  void moveBall(double deltaX) {
+    _ball?.moveHorizontally(deltaX, size.x);
   }
 
   void handleBallHit() {
