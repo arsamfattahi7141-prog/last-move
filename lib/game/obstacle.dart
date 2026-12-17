@@ -8,12 +8,13 @@ import 'package:flutter/foundation.dart' show VoidCallback;
 
 class Obstacle extends RectangleComponent
     with HasGameReference<FlameGame> {
-  static const double speed = 300;
   static const double horizontalMargin = 60;
 
   static final Random _random = Random();
 
   final VoidCallback? onPassed;
+
+  double _speed = 300;
 
   Obstacle({
     required Vector2 position,
@@ -25,6 +26,10 @@ class Obstacle extends RectangleComponent
           anchor: Anchor.center,
           paint: Paint()..color = const Color(0xFFB49A62),
         );
+
+  void setSpeed(double value) {
+    _speed = value;
+  }
 
   @override
   Future<void> onLoad() async {
@@ -55,7 +60,7 @@ class Obstacle extends RectangleComponent
   void update(double dt) {
     super.update(dt);
 
-    position.y += speed * dt;
+    position.y += _speed * dt;
 
     if (position.y > game.size.y + size.y) {
       position.y = -size.y;
