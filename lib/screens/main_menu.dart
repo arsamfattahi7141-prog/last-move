@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'game_screen.dart';
 import 'records_screen.dart';
+import 'shop_screen.dart';
 
 class MainMenu extends StatelessWidget {
   const MainMenu({super.key});
@@ -86,7 +87,13 @@ class MainMenu extends StatelessWidget {
               _menuButton(
                 icon: Icons.storefront_outlined,
                 title: 'فروشگاه',
-                onTap: null,
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const ShopScreen(),
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 12),
               _menuButton(
