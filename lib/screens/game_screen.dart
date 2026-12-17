@@ -1,4 +1,3 @@
-
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 
@@ -29,64 +28,98 @@ class _GameScreenState extends State<GameScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF090D16),
-      body: GameWidget<LastMoveGame>(
-        game: game,
-        overlayBuilderMap: {
-          'gameOver': (context, game) {
-            return Center(
-              child: Container(
-                margin: const EdgeInsets.all(28),
-                padding: const EdgeInsets.all(28),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF151D2C),
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(
-                    color: const Color(0xFF55D6BE),
-                  ),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text(
-                      'GAME OVER',
-                      style: TextStyle(
-                        color: Color(0xFF55D6BE),
-                        fontSize: 30,
-                        fontWeight: FontWeight.w900,
+      backgroundColor: const Color(0xFF35383A),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onHorizontalDragUpdate: (details) {
+              if (constraints.maxWidth <= 0 || game.size.x <= 0) {
+                return;
+              }
+
+              final scale = game.size.x / constraints.maxWidth;
+
+              game.moveBall(details.delta.dx * scale);
+            },
+            child: GameWidget<LastMoveGame>(
+              game: game,
+              overlayBuilderMap: {
+                'gameOver': (context, game) {
+                  return Center(
+                    child: Container(
+                      margin: const EdgeInsets.all(28),
+                      padding: const EdgeInsets.all(28),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF292B2C),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: const Color(0xFFB8A77A),
+                          width: 1.5,
+                        ),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text(
+                            'GAME OVER',
+                            style: TextStyle(
+                              color: Color(0xFFF0E8D8),
+                              fontSize: 30,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 2,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'امتیاز: ${game.session.score}',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 18,
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFFB8A77A),
+                                foregroundColor: const Color(0xFF242424),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
+                              ),
+                              onPressed: restartGame,
+                              child: const Text('تلاش مجدد'),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton(
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: const Color(0xFFF0E8D8),
+                                side: const BorderSide(
+                                  color: Color(0xFF77766F),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
+                              ),
+                              onPressed: () {
+                                Navigator.of(context).pop();
+                              },
+                              child: const Text('بازگشت به منو'),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'امتیاز: ${game.session.score}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: restartGame,
-                        child: const Text('تلاش مجدد'),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton(
-                        onPressed: () {
-                          Navigator.of(context).pop();
-                        },
-                        child: const Text('بازگشت به منو'),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
+                  );
+                },
+              },
+            ),
+          );
         },
       ),
     );
