@@ -5,12 +5,15 @@ import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart' show TextStyle, FontWeight;
 
+import '../services/save_service.dart';
+import '../game/game_save_data.dart';
 import 'ball.dart';
 import 'game_session.dart';
 import 'obstacle.dart';
 
 class LastMoveGame extends FlameGame with HasCollisionDetection {
   final GameSession session = GameSession();
+  final SaveService _saveService = SaveService();
 
   late final TextComponent scoreText;
   Ball? _ball;
@@ -113,6 +116,22 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
     session.finish();
     overlays.add('gameOver');
     pauseEngine();
+
+    _saveGameResult();
+  }
+
+  Future<void> _saveGameResult() async {
+    final oldData = await _saveService.load();
+
+    final newData = GameSaveData(
+      highScore: max(oldData.highScore, session.score),
+      totalCoins: oldData.totalCoins,
+      gamesPlayed: oldData.gamesPlayed + 1,
+      unlockedSkins: oldData.unlockedSkins,
+      completedMissions: oldData.completedMissions,
+    );
+
+    await _saveService.save(newData);
   }
 
   void _checkObstacleCollisions() {
