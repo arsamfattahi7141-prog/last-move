@@ -49,7 +49,10 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
     for (var i = 0; i < 6; i++) {
       add(
         RectangleComponent(
-          position: Vector2(size.x / 2, size.y * (0.12 + i * 0.16)),
+          position: Vector2(
+            size.x / 2,
+            size.y * (0.12 + i * 0.16),
+          ),
           size: Vector2(4, 38),
           anchor: Anchor.center,
           paint: Paint()..color = const Color(0xFFB8B5AA),
@@ -100,6 +103,7 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
   }
 
   void moveBall(double deltaX) {
+    if (!session.isPlaying) return;
     _ball?.moveHorizontally(deltaX, size.x);
   }
 
@@ -109,6 +113,33 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
     session.finish();
     overlays.add('gameOver');
     pauseEngine();
+  }
+
+  void _checkObstacleCollisions() {
+    final ball = _ball;
+    if (ball == null || !session.isPlaying) return;
+
+    for (final component in children) {
+      if (component is! Obstacle) continue;
+
+      final closestX = ball.position.x.clamp(
+        component.position.x - component.size.x / 2,
+        component.position.x + component.size.x / 2,
+      );
+
+      final closestY = ball.position.y.clamp(
+        component.position.y - component.size.y / 2,
+        component.position.y + component.size.y / 2,
+      );
+
+      final dx = ball.position.x - closestX;
+      final dy = ball.position.y - closestY;
+
+      if ((dx * dx) + (dy * dy) <= ball.radius * ball.radius) {
+        handleBallHit();
+        return;
+      }
+    }
   }
 
   @override
@@ -122,7 +153,7 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
     _difficultyTimer += dt;
 
     if (_difficultyTimer >= 5) {
-      _difficultyTimer = 0;
+      _difficultyTimer -= 5;
       _currentSpeed = min(_currentSpeed + 20, 600);
     }
 
@@ -131,6 +162,8 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
         component.setSpeed(_currentSpeed);
       }
     }
+
+    _checkObstacleCollisions();
 
     scoreText.text = 'SCORE: ${session.score}';
   }
