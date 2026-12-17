@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+
 import 'screens/main_menu.dart';
 
 void main() {
@@ -12,15 +12,24 @@ class LastMoveApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const background = Color(0xFF292B2C);
+    const accent = Color(0xFFB8A77A);
+
     return MaterialApp(
       title: 'Last Move',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color(0xFF090D16),
+        scaffoldBackgroundColor: background,
         colorScheme: const ColorScheme.dark(
-          primary: Color(0xFF55D6BE),
-          surface: Color(0xFF151D2C),
+          primary: accent,
+          secondary: Color(0xFFF0E8D8),
+          surface: Color(0xFF35383A),
+        ),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: background,
+          foregroundColor: Color(0xFFF0E8D8),
+          elevation: 0,
         ),
         useMaterial3: true,
       ),
