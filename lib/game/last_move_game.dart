@@ -8,6 +8,7 @@ import 'package:flutter/material.dart' show TextStyle, FontWeight;
 
 import '../services/save_service.dart';
 import 'game_save_data.dart';
+import 'skin_catalog.dart';
 import 'ball.dart';
 import 'game_session.dart';
 import 'obstacle.dart';
@@ -30,7 +31,13 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
   @override
   Future<void> onLoad() async {
     await super.onLoad();
+
     session.start();
+
+    final savedData = await _saveService.load();
+    final selectedSkin = SkinCatalog.getById(
+      savedData.selectedSkinId,
+    );
 
     add(
       RectangleComponent(
@@ -81,6 +88,7 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
     _ball = Ball(
       position: Vector2(size.x / 2, size.y * 0.78),
       onHit: handleBallHit,
+      ballColor: selectedSkin.color,
     );
 
     add(_ball!);
