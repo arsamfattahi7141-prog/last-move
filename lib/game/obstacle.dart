@@ -4,10 +4,11 @@ import 'dart:ui';
 import 'package:flame/components.dart';
 import 'package:flame/collisions.dart';
 import 'package:flame/game.dart';
+import 'package:flutter/foundation.dart' show VoidCallback;
 
 class Obstacle extends RectangleComponent
     with HasGameReference<FlameGame> {
-  static const double speed = 180;
+  static const double speed = 300;
   static const double horizontalMargin = 60;
 
   static final Random _random = Random();
@@ -59,18 +60,24 @@ class Obstacle extends RectangleComponent
     if (position.y > game.size.y + size.y) {
       position.y = -size.y;
 
-      final minX = min(
+      final halfWidth = size.x / 2;
+
+      final minX = max(
         horizontalMargin,
-        game.size.x / 2,
+        halfWidth,
       );
 
-      final maxX = max(
-        minX,
+      final maxX = min(
         game.size.x - horizontalMargin,
+        game.size.x - halfWidth,
       );
 
-      position.x = minX +
-          _random.nextDouble() * (maxX - minX);
+      if (maxX > minX) {
+        position.x = minX +
+            _random.nextDouble() * (maxX - minX);
+      } else {
+        position.x = game.size.x / 2;
+      }
 
       onPassed?.call();
     }
