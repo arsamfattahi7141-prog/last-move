@@ -1,6 +1,4 @@
 
-import 'package:flutter/foundation.dart';
-
 import '../game/game_save_data.dart';
 import '../game/mission_catalog.dart';
 import 'save_service.dart';
@@ -45,115 +43,56 @@ class MissionService {
     return resetData;
   }
 
-  Future<GameSaveData> addProgress({
-    required String missionId,
-    required int amount,
+  Future<GameSaveData> recordGameResult({
+    required int score,
   }) async {
-    if (amount <= 0) {
-      return prepareDailyMissions();
-    }
-
     var data = await prepareDailyMissions();
 
-    final mission = MissionCatalog.dailyMissions.where(
-      (item) => item.id == missionId,
-    );
-
-    if (mission.isEmpty) return data;
-
-    final target = mission.first.target;
     final progress = Map<String, int>.from(
       data.dailyMissionProgress,
     );
 
-    final current = progress[missionId] ?? 0;
-
-    // مأموریت تکمیل‌شده دوباره جایزه نمی‌گیرد.
-    if (current >= target) return data;
-
-    final updated = (current + amount).clamp(0, target);
-    progress[missionId] = updated;
-
-    var earnedCoins = 0;
+    var earnedCoins = score > 0 ? score : 0;
     var completedCount = data.completedMissions;
 
-    if (updated >= target) {
-      earnedCoins = mission.first.reward;
-      completedCount++;
+    for (final mission in MissionCatalog.dailyMissions) {
+      final current = progress[mission.id] ?? 0;
+      var updated = current;
+
+      switch (mission.id) {
+        case 'play_games':
+          updated = (current + 1).clamp(0, mission.target);
+          break;
+
+        case 'reach_score':
+          updated = score.clamp(0, mission.target);
+          break;
+
+        case 'earn_points':
+          updated = (current + score).clamp(0, mission.target);
+          break;
+      }
+
+      if (updated >= mission.target &&
+          current < mission.target) {
+        earnedCoins += mission.reward;
+        completedCount++;
+      }
+
+      progress[mission.id] = updated;
     }
 
     final newData = GameSaveData(
       schemaVersion: data.schemaVersion,
-      highScore: data.highScore,
+      highScore: score > data.highScore
+          ? score
+          : data.highScore,
       totalCoins: data.totalCoins + earnedCoins,
-      gamesPlayed: data.gamesPlayed,
+      gamesPlayed: data.gamesPlayed + 1,
       unlockedSkins: data.unlockedSkins,
       ownedSkins: data.ownedSkins,
       selectedSkinId: data.selectedSkinId,
       completedMissions: completedCount,
-      dailyMissionProgress: progress,
-      dailyMissionDate: data.dailyMissionDate,
-      soundEnabled: data.soundEnabled,
-      vibrationEnabled: data.vibrationEnabled,
-      controlSensitivity: data.controlSensitivity,
-    );
-
-    await _saveService.save(newData);
-    return newData;
-  }
-
-  Future<GameSaveData> addGameCompleted() {
-    return addProgress(
-      missionId: 'play_games',
-      amount: 1,
-    );
-  }
-
-  Future<GameSaveData> addScoreEarned(int score) async {
-    var data = await addProgress(
-      missionId: 'earn_points',
-      amount: score,
-    );
-
-    final scoreMissionProgress =
-        data.dailyMissionProgress['reach_score'] ?? 0;
-
-    if (score > scoreMissionProgress) {
-      data = await _saveReachScore(score);
-    }
-
-    return data;
-  }
-
-  Future<GameSaveData> _saveReachScore(int score) async {
-    final data = await prepareDailyMissions();
-    final mission = MissionCatalog.dailyMissions.firstWhere(
-      (item) => item.id == 'reach_score',
-    );
-
-    final progress = Map<String, int>.from(
-      data.dailyMissionProgress,
-    );
-
-    final updated = score.clamp(0, mission.target);
-    final current = progress['reach_score'] ?? 0;
-
-    if (current >= mission.target) return data;
-
-    progress['reach_score'] = updated;
-
-    final completed = updated >= mission.target;
-    final newData = GameSaveData(
-      schemaVersion: data.schemaVersion,
-      highScore: data.highScore,
-      totalCoins: data.totalCoins +
-          (completed ? mission.reward : 0),
-      gamesPlayed: data.gamesPlayed,
-      unlockedSkins: data.unlockedSkins,
-      ownedSkins: data.ownedSkins,
-      selectedSkinId: data.selectedSkinId,
-      completedMissions:
-          data.completedMissions + (completed ? 1 : 0),
       dailyMissionProgress: progress,
       dailyMissionDate: data.dailyMissionDate,
       soundEnabled: data.soundEnabled,
