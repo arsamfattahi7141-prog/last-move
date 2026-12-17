@@ -1,3 +1,4 @@
+
 import 'dart:math';
 import 'dart:ui' show Color, Paint;
 
@@ -6,7 +7,7 @@ import 'package:flame/game.dart';
 import 'package:flutter/material.dart' show TextStyle, FontWeight;
 
 import '../services/save_service.dart';
-import '../game/game_save_data.dart';
+import 'game_save_data.dart';
 import 'ball.dart';
 import 'game_session.dart';
 import 'obstacle.dart';
@@ -123,12 +124,22 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
   Future<void> _saveGameResult() async {
     final oldData = await _saveService.load();
 
+    final earnedCoins = session.score;
+
     final newData = GameSaveData(
+      schemaVersion: oldData.schemaVersion,
       highScore: max(oldData.highScore, session.score),
-      totalCoins: oldData.totalCoins,
+      totalCoins: oldData.totalCoins + earnedCoins,
       gamesPlayed: oldData.gamesPlayed + 1,
       unlockedSkins: oldData.unlockedSkins,
+      ownedSkins: oldData.ownedSkins,
+      selectedSkinId: oldData.selectedSkinId,
       completedMissions: oldData.completedMissions,
+      dailyMissionProgress: oldData.dailyMissionProgress,
+      dailyMissionDate: oldData.dailyMissionDate,
+      soundEnabled: oldData.soundEnabled,
+      vibrationEnabled: oldData.vibrationEnabled,
+      controlSensitivity: oldData.controlSensitivity,
     );
 
     await _saveService.save(newData);
