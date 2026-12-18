@@ -26,10 +26,14 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
   AdService? _adService;
 
   late final TextComponent scoreText;
+  late final TextComponent stageText;
+
   Ball? _ball;
 
   double _difficultyTimer = 0;
   double _currentSpeed = 300;
+
+  int _currentStage = 1;
 
   bool _soundEnabled = true;
   bool _vibrationEnabled = true;
@@ -53,7 +57,7 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
     try {
       _adService = await AdServiceFactory().create();
     } catch (_) {
-      // خطای سرویس تبلیغات نباید مانع اجرای بازی شود.
+      // خطای تبلیغات نباید مانع اجرای بازی شود.
     }
 
     final selectedSkin = SkinCatalog.getById(
@@ -104,7 +108,20 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
       ),
     );
 
+    stageText = TextComponent(
+      text: 'STAGE: 1',
+      position: Vector2(17, 47),
+      textRenderer: TextPaint(
+        style: const TextStyle(
+          color: Color(0xFFC5AA75),
+          fontSize: 15,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+
     add(scoreText);
+    add(stageText);
 
     _ball = Ball(
       position: Vector2(size.x / 2, size.y * 0.78),
@@ -216,6 +233,19 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
     }
   }
 
+  void _updateStage() {
+    final newStage = (session.score ~/ 10) + 1;
+
+    if (newStage == _currentStage) return;
+
+    _currentStage = newStage;
+
+    // با ورود به هر مرحله، سرعت کمی افزایش پیدا می‌کند.
+    _currentSpeed = min(_currentSpeed + 25, 600);
+
+    stageText.text = 'STAGE: $_currentStage';
+  }
+
   void _checkObstacleCollisions() {
     final ball = _ball;
     if (ball == null || !session.isPlaying) return;
@@ -258,6 +288,8 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
       _currentSpeed = min(_currentSpeed + 20, 600);
     }
 
+    _updateStage();
+
     for (final component in children) {
       if (component is Obstacle) {
         component.setSpeed(_currentSpeed);
@@ -269,3 +301,4 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
     scoreText.text = 'SCORE: ${session.score}';
   }
 }
+
