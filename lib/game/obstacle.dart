@@ -1,3 +1,4 @@
+
 import 'dart:math';
 import 'dart:ui';
 
@@ -27,7 +28,7 @@ class Obstacle extends RectangleComponent
         );
 
   void setSpeed(double value) {
-    _speed = value;
+    _speed = value.clamp(180, 600).toDouble();
   }
 
   @override
@@ -65,7 +66,6 @@ class Obstacle extends RectangleComponent
       position.y = -size.y;
 
       final halfWidth = size.x / 2;
-
       final minX = max(horizontalMargin, halfWidth);
       final maxX = min(
         game.size.x - horizontalMargin,
