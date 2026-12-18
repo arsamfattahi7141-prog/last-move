@@ -13,6 +13,7 @@ import '../services/mission_service.dart';
 import 'skin_catalog.dart';
 import 'ball.dart';
 import 'game_session.dart';
+import 'game_status.dart';
 import 'obstacle.dart';
 
 class LastMoveGame extends FlameGame with HasCollisionDetection {
@@ -122,6 +123,8 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
         },
       ),
     );
+
+    overlays.add('pauseButton');
   }
 
   void moveBall(double deltaX) {
@@ -133,6 +136,7 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
     if (!session.isPlaying) return;
 
     session.pause();
+    overlays.remove('pauseButton');
     overlays.add('paused');
     pauseEngine();
   }
@@ -142,6 +146,7 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
 
     overlays.remove('paused');
     session.resume();
+    overlays.add('pauseButton');
     resumeEngine();
   }
 
@@ -166,6 +171,7 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
 
     session.finish();
     overlays.remove('paused');
+    overlays.remove('pauseButton');
     overlays.add('gameOver');
     pauseEngine();
 
