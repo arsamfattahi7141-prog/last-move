@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:last_move/screens/ad_management_screen.dart';
+import 'package:last_move/services/ad_config.dart';
 import 'package:last_move/services/ad_config_store.dart';
 
 void main() {
@@ -15,9 +16,6 @@ void main() {
 
   testWidgets('loads the ad management screen with default settings',
       (tester) async {
-    await tester.view.setPhysicalSize(const Size(1080, 2400));
-    await tester.view.setDevicePixelRatio(1);
-
     await tester.pumpWidget(
       const MaterialApp(
         home: AdManagementScreen(),
@@ -34,15 +32,9 @@ void main() {
 
     final config = await AdConfigStore().load();
     expect(config.adsEnabled, isFalse);
-
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
   });
 
   testWidgets('saves changed ad settings', (tester) async {
-    await tester.view.setPhysicalSize(const Size(1080, 2400));
-    await tester.view.setDevicePixelRatio(1);
-
     await tester.pumpWidget(
       const MaterialApp(
         home: AdManagementScreen(),
@@ -56,6 +48,7 @@ void main() {
       'فعال‌سازی کلی تبلیغات',
     );
 
+    await tester.ensureVisible(masterSwitch);
     await tester.tap(masterSwitch);
     await tester.pumpAndSettle();
 
@@ -68,18 +61,12 @@ void main() {
     final config = await AdConfigStore().load();
 
     expect(config.adsEnabled, isTrue);
-
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
   });
 
   testWidgets('shows confirmation before resetting settings',
       (tester) async {
-    await tester.view.setPhysicalSize(const Size(1080, 2400));
-    await tester.view.setDevicePixelRatio(1);
-
     await AdConfigStore().save(
-      const AdConfigForTestPlaceholder(),
+      const AdConfig(adsEnabled: true),
     );
 
     await tester.pumpWidget(
@@ -100,8 +87,5 @@ void main() {
       find.text('تمام تنظیمات تبلیغات به حالت پیش‌فرض برگردند؟'),
       findsOneWidget,
     );
-
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
   });
 }
