@@ -6,6 +6,7 @@ import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart' show TextStyle, FontWeight;
 
+import '../services/save_service.dart';
 import '../services/mission_service.dart';
 import 'skin_catalog.dart';
 import 'ball.dart';
@@ -14,6 +15,7 @@ import 'obstacle.dart';
 
 class LastMoveGame extends FlameGame with HasCollisionDetection {
   final GameSession session = GameSession();
+  final SaveService _saveService = SaveService();
   final MissionService _missionService = MissionService();
 
   late final TextComponent scoreText;
@@ -33,7 +35,7 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
 
     session.start();
 
-    final savedData = await SaveService().load();
+    final savedData = await _saveService.load();
     final selectedSkin = SkinCatalog.getById(
       savedData.selectedSkinId,
     );
