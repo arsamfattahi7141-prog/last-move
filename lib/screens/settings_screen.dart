@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../game/game_save_data.dart';
 import '../services/save_service.dart';
+import 'ad_management_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -119,6 +120,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  void _openAdManagement() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const AdManagementScreen(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -176,6 +185,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 const SizedBox(height: 14),
                 _buildSensitivityCard(),
+                const SizedBox(height: 28),
+                _sectionTitle(
+                  'ابزارهای توسعه',
+                  Icons.build_circle_outlined,
+                ),
+                const SizedBox(height: 14),
+                _buildAdManagementTile(),
                 const SizedBox(height: 24),
                 _buildSaveStatus(),
                 const SizedBox(height: 30),
@@ -421,6 +437,72 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildAdManagementTile() {
+    return Material(
+      color: panel,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        onTap: _openAdManagement,
+        borderRadius: BorderRadius.circular(18),
+        child: Container(
+          padding: const EdgeInsets.all(15),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: accent.withValues(alpha: 0.25),
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 45,
+                height: 45,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.13),
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                child: const Icon(
+                  Icons.campaign_rounded,
+                  color: accent,
+                  size: 25,
+                ),
+              ),
+              const SizedBox(width: 13),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'پنل مدیریت تبلیغات',
+                      style: TextStyle(
+                        color: cream,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    SizedBox(height: 5),
+                    Text(
+                      'تنظیم محل و زمان نمایش تبلیغات',
+                      style: TextStyle(
+                        color: Colors.white54,
+                        fontSize: 10,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.arrow_forward_ios_rounded,
+                color: accent,
+                size: 16,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
