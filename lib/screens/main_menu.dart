@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 
+import '../widgets/ad_banner_slot.dart';
 import 'game_screen.dart';
 import 'records_screen.dart';
 import 'shop_screen.dart';
@@ -261,6 +262,7 @@ class MainMenu extends StatelessWidget {
                             );
                           },
                         ),
+                        const AdBannerSlot(placement: 'menu'),
                         const SizedBox(height: 28),
                         const Divider(color: Colors.white12),
                         const SizedBox(height: 13),
