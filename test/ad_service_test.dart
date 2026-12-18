@@ -33,9 +33,7 @@ class FakeAdProvider implements AdProvider {
   }
 
   @override
-  Widget? buildBanner(String placement) {
-    return null;
-  }
+  Widget? buildBanner(String placement) => null;
 
   @override
   Future<void> dispose() async {
@@ -47,7 +45,6 @@ void main() {
   group('AdService', () {
     test('does not initialize provider when ads are disabled', () async {
       final provider = FakeAdProvider();
-
       final service = AdService(
         config: const AdConfig(adsEnabled: false),
         provider: provider,
@@ -62,7 +59,6 @@ void main() {
 
     test('initializes provider when ads are enabled', () async {
       final provider = FakeAdProvider();
-
       final service = AdService(
         config: const AdConfig(adsEnabled: true),
         provider: provider,
@@ -74,7 +70,8 @@ void main() {
       expect(provider.initializeCount, 1);
     });
 
-    test('shows banners only in enabled placements', () {
+    test('shows banners only in enabled placements', () async {
+      final provider = FakeAdProvider();
       final service = AdService(
         config: const AdConfig(
           adsEnabled: true,
@@ -83,8 +80,10 @@ void main() {
           showBannerInShop: false,
           showBannerInRecords: true,
         ),
-        provider: FakeAdProvider(),
+        provider: provider,
       );
+
+      await service.initialize();
 
       expect(service.shouldShowBanner('menu'), true);
       expect(service.shouldShowBanner('shop'), false);
@@ -94,7 +93,6 @@ void main() {
 
     test('shows interstitial after configured number of games', () async {
       final provider = FakeAdProvider();
-
       final service = AdService(
         config: const AdConfig(
           adsEnabled: true,
@@ -116,7 +114,6 @@ void main() {
 
     test('does not show interstitial when disabled', () async {
       final provider = FakeAdProvider();
-
       final service = AdService(
         config: const AdConfig(
           adsEnabled: true,
@@ -136,7 +133,6 @@ void main() {
 
     test('returns reward coins after successful rewarded ad', () async {
       final provider = FakeAdProvider();
-
       final service = AdService(
         config: const AdConfig(
           adsEnabled: true,
@@ -155,7 +151,6 @@ void main() {
     test('does not reward when rewarded ad is not completed', () async {
       final provider = FakeAdProvider()
         ..rewardedResult = false;
-
       final service = AdService(
         config: const AdConfig(
           adsEnabled: true,
@@ -173,7 +168,6 @@ void main() {
 
     test('does not request rewarded ad when feature is disabled', () async {
       final provider = FakeAdProvider();
-
       final service = AdService(
         config: const AdConfig(
           adsEnabled: true,
@@ -190,7 +184,6 @@ void main() {
 
     test('disposes initialized provider', () async {
       final provider = FakeAdProvider();
-
       final service = AdService(
         config: const AdConfig(adsEnabled: true),
         provider: provider,
