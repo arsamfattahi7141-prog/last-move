@@ -1,15 +1,19 @@
 
 import 'package:flutter/widgets.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ad_config.dart';
 import 'ad_provider.dart';
 
 class AdService {
+  static const String _completedGamesKey =
+      'last_move_ad_completed_games';
+  static const String _lastInterstitialKey =
+      'last_move_ad_last_interstitial';
+
   final AdConfig config;
   final AdProvider provider;
 
-  int _completedGames = 0;
-  DateTime? _lastInterstitialTime;
   bool _initialized = false;
 
   AdService({
@@ -27,7 +31,6 @@ class AdService {
     _initialized = true;
   }
 
-  /// بررسی نمایش تبلیغ بنری در محل موردنظر
   bool shouldShowBanner(String placement) {
     if (!_initialized ||
         !config.adsEnabled ||
@@ -47,36 +50,39 @@ class AdService {
     }
   }
 
-  /// ساخت بنر در صورت فعال بودن تنظیمات
   Widget? buildBanner(String placement) {
-    if (!shouldShowBanner(placement)) {
-      return null;
-    }
-
+    if (!shouldShowBanner(placement)) return null;
     return provider.buildBanner(placement);
   }
 
-  /// بررسی تبلیغ تمام‌صفحه پس از پایان بازی
   Future<bool> onGameCompleted() async {
     if (!_initialized || !config.adsEnabled) {
       return false;
     }
 
-    _completedGames++;
+    final preferences = await SharedPreferences.getInstance();
 
-    if (!config.interstitialEnabled) {
+    final completedGames =
+        (preferences.getInt(_completedGamesKey) ?? 0) + 1;
+
+    await preferences.setInt(
+      _completedGamesKey,
+      completedGames,
+    );
+
+    if (!config.interstitialEnabled ||
+        completedGames % config.interstitialEveryNGames != 0) {
       return false;
     }
 
-    if (_completedGames % config.interstitialEveryNGames != 0) {
-      return false;
-    }
+    final lastTimestamp =
+        preferences.getInt(_lastInterstitialKey);
 
-    final now = DateTime.now();
-    final lastTime = _lastInterstitialTime;
+    if (lastTimestamp != null) {
+      final lastTime =
+          DateTime.fromMillisecondsSinceEpoch(lastTimestamp);
 
-    if (lastTime != null) {
-      final elapsed = now.difference(lastTime).inSeconds;
+      final elapsed = DateTime.now().difference(lastTime).inSeconds;
 
       if (elapsed < config.interstitialCooldownSeconds) {
         return false;
@@ -86,13 +92,15 @@ class AdService {
     final shown = await provider.showInterstitial();
 
     if (shown) {
-      _lastInterstitialTime = now;
+      await preferences.setInt(
+        _lastInterstitialKey,
+        DateTime.now().millisecondsSinceEpoch,
+      );
     }
 
     return shown;
   }
 
-  /// نمایش تبلیغ جایزه‌دار و برگرداندن مقدار سکه
   Future<int> watchRewardedAd() async {
     if (!_initialized ||
         !config.adsEnabled ||
@@ -101,7 +109,6 @@ class AdService {
     }
 
     final completed = await provider.showRewarded();
-
     return completed ? config.rewardedCoins : 0;
   }
 
