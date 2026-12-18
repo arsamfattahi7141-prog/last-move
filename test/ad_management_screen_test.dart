@@ -14,78 +14,99 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('loads the ad management screen with default settings',
-      (tester) async {
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: AdManagementScreen(),
-      ),
-    );
+  testWidgets(
+    'loads the ad management screen with default settings',
+    (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: AdManagementScreen(),
+        ),
+      );
 
-    await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-    expect(find.text('مدیریت تبلیغات'), findsOneWidget);
-    expect(find.text('فعال‌سازی کلی تبلیغات'), findsOneWidget);
-    expect(find.text('تبلیغات بنری'), findsOneWidget);
-    expect(find.text('تبلیغات تمام‌صفحه'), findsOneWidget);
-    expect(find.text('تبلیغات جایزه‌دار'), findsOneWidget);
+      expect(find.text('مدیریت تبلیغات'), findsOneWidget);
+      expect(find.text('فعال‌سازی کلی تبلیغات'), findsOneWidget);
+      expect(find.text('تبلیغات بنری'), findsOneWidget);
+      expect(find.text('تبلیغات تمام‌صفحه'), findsOneWidget);
+      expect(find.text('تبلیغات جایزه‌دار'), findsOneWidget);
 
-    final config = await AdConfigStore().load();
-    expect(config.adsEnabled, isFalse);
-  });
+      final config = await AdConfigStore().load();
+      expect(config.adsEnabled, isFalse);
+    },
+  );
 
-  testWidgets('saves changed ad settings', (tester) async {
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: AdManagementScreen(),
-      ),
-    );
+  testWidgets(
+    'saves changed ad settings',
+    (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: AdManagementScreen(),
+        ),
+      );
 
-    await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-    final masterSwitch = find.widgetWithText(
-      SwitchListTile,
-      'فعال‌سازی کلی تبلیغات',
-    );
+      final masterSwitch = find.text('فعال‌سازی کلی تبلیغات');
 
-    await tester.ensureVisible(masterSwitch);
-    await tester.tap(masterSwitch);
-    await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        masterSwitch,
+        250,
+        scrollable: find.byType(Scrollable),
+      );
 
-    final saveButton = find.text('ذخیره تنظیمات');
-    await tester.ensureVisible(saveButton);
-    await tester.pumpAndSettle();
-    await tester.tap(saveButton);
-    await tester.pumpAndSettle();
+      await tester.tap(masterSwitch);
+      await tester.pumpAndSettle();
 
-    final config = await AdConfigStore().load();
+      final saveButton = find.text('ذخیره تنظیمات');
 
-    expect(config.adsEnabled, isTrue);
-  });
+      await tester.scrollUntilVisible(
+        saveButton,
+        300,
+        scrollable: find.byType(Scrollable),
+      );
 
-  testWidgets('shows confirmation before resetting settings',
-      (tester) async {
-    await AdConfigStore().save(
-      const AdConfig(adsEnabled: true),
-    );
+      await tester.tap(saveButton);
+      await tester.pumpAndSettle();
 
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: AdManagementScreen(),
-      ),
-    );
+      final config = await AdConfigStore().load();
 
-    await tester.pumpAndSettle();
+      expect(config.adsEnabled, isTrue);
+    },
+  );
 
-    final resetButton = find.text('بازنشانی تنظیمات');
-    await tester.ensureVisible(resetButton);
-    await tester.pumpAndSettle();
-    await tester.tap(resetButton);
-    await tester.pumpAndSettle();
+  testWidgets(
+    'shows confirmation before resetting settings',
+    (tester) async {
+      await AdConfigStore().save(
+        const AdConfig(adsEnabled: true),
+      );
 
-    expect(
-      find.text('تمام تنظیمات تبلیغات به حالت پیش‌فرض برگردند؟'),
-      findsOneWidget,
-    );
-  });
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: AdManagementScreen(),
+        ),
+      );
+
+      await tester.pumpAndSettle();
+
+      final resetButton = find.text('بازنشانی تنظیمات');
+
+      await tester.scrollUntilVisible(
+        resetButton,
+        300,
+        scrollable: find.byType(Scrollable),
+      );
+
+      await tester.tap(resetButton);
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'تمام تنظیمات تبلیغات به حالت پیش‌فرض برگردند؟',
+        ),
+        findsOneWidget,
+      );
+    },
+  );
 }
