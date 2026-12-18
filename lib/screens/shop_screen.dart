@@ -79,11 +79,11 @@ class _ShopScreenState extends State<ShopScreen> {
     );
   }
 
-  Future<void> _updateSave(
+  Future<bool> _updateSave(
     GameSaveData newData,
     String message,
   ) async {
-    if (_busy) return;
+    if (_busy) return false;
 
     setState(() {
       _busy = true;
@@ -92,7 +92,7 @@ class _ShopScreenState extends State<ShopScreen> {
     try {
       final success = await _saveService.save(newData);
 
-      if (!mounted) return;
+      if (!mounted) return false;
 
       if (success) {
         setState(() {
@@ -102,13 +102,17 @@ class _ShopScreenState extends State<ShopScreen> {
         if (message.isNotEmpty) {
           _showMessage(message);
         }
-      } else {
-        _showMessage('ذخیره اطلاعات ناموفق بود.');
+
+        return true;
       }
+
+      _showMessage('ذخیره اطلاعات ناموفق بود.');
+      return false;
     } catch (_) {
       if (mounted) {
         _showMessage('خطا در ذخیره اطلاعات.');
       }
+      return false;
     } finally {
       if (mounted) {
         setState(() {
@@ -118,14 +122,14 @@ class _ShopScreenState extends State<ShopScreen> {
     }
   }
 
-  void _handleRewardEarned(int amount) {
-    if (amount <= 0 || _busy) return;
+  Future<bool> _handleRewardEarned(int amount) async {
+    if (amount <= 0 || _busy) return false;
 
     final updatedData = _data.copyWith(
       totalCoins: _data.totalCoins + amount,
     );
 
-    _updateSave(updatedData, '');
+    return _updateSave(updatedData, '');
   }
 
   void _showMessage(String message) {
