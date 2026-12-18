@@ -1,3 +1,4 @@
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:last_move/game/game_session.dart';
 import 'package:last_move/game/game_status.dart';
@@ -9,10 +10,13 @@ void main() {
     session = GameSession();
   });
 
-  test('starts with ready status', () {
+  test('starts with ready status and stage one', () {
     expect(session.status, GameStatus.ready);
     expect(session.score, 0);
     expect(session.elapsedSeconds, 0);
+    expect(session.stage, 1);
+    expect(session.scoreInCurrentStage, 0);
+    expect(session.scoreToNextStage, 10);
   });
 
   test('starts a new game', () {
@@ -20,6 +24,7 @@ void main() {
 
     expect(session.status, GameStatus.playing);
     expect(session.isPlaying, true);
+    expect(session.stage, 1);
   });
 
   test('pauses and resumes the game', () {
@@ -55,6 +60,47 @@ void main() {
     session.addScore(50);
 
     expect(session.score, 100);
+  });
+
+  test('keeps stage one until ten points', () {
+    session.start();
+    session.addScore(9);
+
+    expect(session.stage, 1);
+    expect(session.scoreInCurrentStage, 9);
+    expect(session.scoreToNextStage, 1);
+  });
+
+  test('moves to stage two after ten points', () {
+    session.start();
+    session.addScore(10);
+
+    expect(session.stage, 2);
+    expect(session.scoreInCurrentStage, 0);
+    expect(session.scoreToNextStage, 10);
+  });
+
+  test('moves to stage three after twenty points', () {
+    session.start();
+    session.addScore(20);
+
+    expect(session.stage, 3);
+    expect(session.scoreInCurrentStage, 0);
+    expect(session.scoreToNextStage, 10);
+  });
+
+  test('resets stage and score when a new game starts', () {
+    session.start();
+    session.addScore(25);
+
+    expect(session.stage, 3);
+
+    session.start();
+
+    expect(session.score, 0);
+    expect(session.stage, 1);
+    expect(session.scoreInCurrentStage, 0);
+    expect(session.scoreToNextStage, 10);
   });
 
   test('finishes the game', () {
