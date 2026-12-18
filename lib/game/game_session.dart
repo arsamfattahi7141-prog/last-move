@@ -1,6 +1,9 @@
+
 import 'game_status.dart';
 
 class GameSession {
+  static const int scoresPerStage = 10;
+
   GameStatus _status = GameStatus.ready;
   int _score = 0;
   double _elapsedSeconds = 0;
@@ -8,6 +11,13 @@ class GameSession {
   GameStatus get status => _status;
   int get score => _score;
   double get elapsedSeconds => _elapsedSeconds;
+
+  int get stage => (_score ~/ scoresPerStage) + 1;
+
+  int get scoreInCurrentStage => _score % scoresPerStage;
+
+  int get scoreToNextStage =>
+      scoresPerStage - scoreInCurrentStage;
 
   bool get isPlaying => _status == GameStatus.playing;
 
