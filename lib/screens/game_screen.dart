@@ -56,6 +56,305 @@ class _GameScreenState extends State<GameScreen> {
     });
   }
 
+  Widget _buildPauseOverlay(
+    BuildContext context,
+    LastMoveGame currentGame,
+  ) {
+    return Center(
+      child: Container(
+        margin: const EdgeInsets.all(28),
+        padding: const EdgeInsets.all(25),
+        decoration: BoxDecoration(
+          color: panel,
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(
+            color: accent.withValues(alpha: 0.65),
+            width: 1.3,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.4),
+              blurRadius: 28,
+              offset: const Offset(0, 12),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 76,
+              height: 76,
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: 0.13),
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: accent.withValues(alpha: 0.5),
+                ),
+              ),
+              child: const Icon(
+                Icons.pause_rounded,
+                color: accent,
+                size: 42,
+              ),
+            ),
+            const SizedBox(height: 22),
+            const Text(
+              'GAME PAUSED',
+              style: TextStyle(
+                color: cream,
+                fontSize: 26,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 2.5,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'بازی متوقف شده است',
+              style: TextStyle(
+                color: Colors.white60,
+                fontSize: 13,
+              ),
+            ),
+            const SizedBox(height: 25),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: accent,
+                  foregroundColor: background,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(vertical: 15),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                onPressed: currentGame.resumeGame,
+                icon: const Icon(Icons.play_arrow_rounded),
+                label: const Text(
+                  'ادامه بازی',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: cream,
+                  side: BorderSide(
+                    color: accent.withValues(alpha: 0.45),
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                onPressed: restartGame,
+                icon: const Icon(Icons.refresh_rounded),
+                label: const Text('شروع مجدد'),
+              ),
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: cream,
+                  side: BorderSide(
+                    color: Colors.white.withValues(alpha: 0.15),
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+                icon: const Icon(Icons.home_rounded),
+                label: const Text('بازگشت به منو'),
+              ),
+            ),
+            const SizedBox(height: 18),
+            const Text(
+              'LAST MOVE  •  aVaJ.LaB',
+              style: TextStyle(
+                color: Colors.white30,
+                fontSize: 9,
+                letterSpacing: 2,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGameOverOverlay(
+    BuildContext context,
+    LastMoveGame currentGame,
+  ) {
+    return Center(
+      child: Container(
+        margin: const EdgeInsets.all(26),
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          color: panel,
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(
+            color: accent.withValues(alpha: 0.65),
+            width: 1.3,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.35),
+              blurRadius: 28,
+              offset: const Offset(0, 12),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 76,
+              height: 76,
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: 0.13),
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: accent.withValues(alpha: 0.5),
+                  width: 1.2,
+                ),
+              ),
+              child: const Icon(
+                Icons.sports_esports_rounded,
+                color: accent,
+                size: 38,
+              ),
+            ),
+            const SizedBox(height: 22),
+            const Text(
+              'GAME OVER',
+              style: TextStyle(
+                color: cream,
+                fontSize: 28,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 3,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'این بار تموم شد؛ دوباره امتحان کن!',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Colors.white60,
+                fontSize: 12,
+              ),
+            ),
+            const SizedBox(height: 24),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(
+                horizontal: 18,
+                vertical: 17,
+              ),
+              decoration: BoxDecoration(
+                color: background,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: accent.withValues(alpha: 0.25),
+                ),
+              ),
+              child: Column(
+                children: [
+                  const Text(
+                    'امتیاز این دور',
+                    style: TextStyle(
+                      color: Colors.white54,
+                      fontSize: 12,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '${currentGame.session.score}',
+                    style: const TextStyle(
+                      color: accent,
+                      fontSize: 34,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: accent,
+                  foregroundColor: background,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(vertical: 15),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                onPressed: restartGame,
+                icon: const Icon(Icons.refresh_rounded),
+                label: const Text(
+                  'تلاش مجدد',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: cream,
+                  side: BorderSide(
+                    color: accent.withValues(alpha: 0.45),
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+                icon: const Icon(
+                  Icons.home_rounded,
+                  size: 19,
+                ),
+                label: const Text(
+                  'بازگشت به منو',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            const Text(
+              'LAST MOVE  •  aVaJ.LaB',
+              style: TextStyle(
+                color: Colors.white30,
+                fontSize: 9,
+                letterSpacing: 2,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -74,180 +373,43 @@ class _GameScreenState extends State<GameScreen> {
               final scale = game.size.x / constraints.maxWidth;
 
               game.moveBall(
-                details.delta.dx *
-                    scale *
-                    _controlSensitivity,
+                details.delta.dx * scale * _controlSensitivity,
               );
             },
             child: GameWidget<LastMoveGame>(
               game: game,
               overlayBuilderMap: {
-                'gameOver': (context, game) {
-                  return Center(
-                    child: Container(
-                      margin: const EdgeInsets.all(26),
-                      padding: const EdgeInsets.all(24),
-                      decoration: BoxDecoration(
-                        color: panel,
-                        borderRadius: BorderRadius.circular(26),
-                        border: Border.all(
-                          color: accent.withValues(alpha: 0.65),
-                          width: 1.3,
+                'pauseButton': (context, currentGame) {
+                  return Align(
+                    alignment: Alignment.topRight,
+                    child: SafeArea(
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          top: 12,
+                          right: 16,
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.35),
-                            blurRadius: 28,
-                            offset: const Offset(0, 12),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 76,
-                            height: 76,
-                            decoration: BoxDecoration(
-                              color: accent.withValues(alpha: 0.13),
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: accent.withValues(alpha: 0.5),
-                                width: 1.2,
-                              ),
-                            ),
-                            child: const Icon(
-                              Icons.sports_esports_rounded,
+                        child: Material(
+                          color: panel.withValues(alpha: 0.92),
+                          shape: const CircleBorder(),
+                          child: IconButton(
+                            tooltip: 'توقف بازی',
+                            onPressed: currentGame.pauseGame,
+                            icon: const Icon(
+                              Icons.pause_rounded,
                               color: accent,
-                              size: 38,
+                              size: 27,
                             ),
                           ),
-                          const SizedBox(height: 22),
-                          const Text(
-                            'GAME OVER',
-                            style: TextStyle(
-                              color: cream,
-                              fontSize: 28,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 3,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          const Text(
-                            'این بار تموم شد؛ دوباره امتحان کن!',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: Colors.white60,
-                              fontSize: 12,
-                            ),
-                          ),
-                          const SizedBox(height: 24),
-                          Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 18,
-                              vertical: 17,
-                            ),
-                            decoration: BoxDecoration(
-                              color: background,
-                              borderRadius: BorderRadius.circular(18),
-                              border: Border.all(
-                                color: accent.withValues(alpha: 0.25),
-                              ),
-                            ),
-                            child: Column(
-                              children: [
-                                const Text(
-                                  'امتیاز این دور',
-                                  style: TextStyle(
-                                    color: Colors.white54,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  '${game.session.score}',
-                                  style: const TextStyle(
-                                    color: accent,
-                                    fontSize: 34,
-                                    fontWeight: FontWeight.w900,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 24),
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton.icon(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: accent,
-                                foregroundColor: background,
-                                elevation: 0,
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 15,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                              ),
-                              onPressed: restartGame,
-                              icon: const Icon(
-                                Icons.refresh_rounded,
-                              ),
-                              label: const Text(
-                                'تلاش مجدد',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          SizedBox(
-                            width: double.infinity,
-                            child: OutlinedButton.icon(
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: cream,
-                                side: BorderSide(
-                                  color: accent.withValues(alpha: 0.45),
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 14,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                              ),
-                              onPressed: () {
-                                Navigator.of(context).pop();
-                              },
-                              icon: const Icon(
-                                Icons.home_rounded,
-                                size: 19,
-                              ),
-                              label: const Text(
-                                'بازگشت به منو',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 18),
-                          const Text(
-                            'LAST MOVE  •  aVaJ.LaB',
-                            style: TextStyle(
-                              color: Colors.white30,
-                              fontSize: 9,
-                              letterSpacing: 2,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                   );
+                },
+                'paused': (context, currentGame) {
+                  return _buildPauseOverlay(context, currentGame);
+                },
+                'gameOver': (context, currentGame) {
+                  return _buildGameOverOverlay(context, currentGame);
                 },
               },
             ),
