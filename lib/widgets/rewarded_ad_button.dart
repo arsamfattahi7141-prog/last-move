@@ -1,11 +1,13 @@
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../services/ad_service.dart';
 import '../services/ad_service_factory.dart';
 
 class RewardedAdButton extends StatefulWidget {
-  final ValueChanged<int> onRewardEarned;
+  final Future<bool> Function(int amount) onRewardEarned;
 
   const RewardedAdButton({
     super.key,
@@ -67,34 +69,23 @@ class _RewardedAdButtonState extends State<RewardedAdButton> {
 
       if (!mounted) return;
 
-      if (reward > 0) {
-        widget.onRewardEarned(reward);
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('$reward سکه به کیف پولت اضافه شد.'),
-            backgroundColor: surface,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('تبلیغ جایزه‌دار فعلاً در دسترس نیست.'),
-            backgroundColor: surface,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+      if (reward <= 0) {
+        _showMessage('تبلیغ جایزه‌دار فعلاً در دسترس نیست.');
+        return;
       }
+
+      final saved = await widget.onRewardEarned(reward);
+
+      if (!mounted) return;
+
+      _showMessage(
+        saved
+            ? '$reward سکه به کیف پولت اضافه شد.'
+            : 'ذخیره سکه‌ها ناموفق بود؛ دوباره تلاش کن.',
+      );
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('دریافت تبلیغ با خطا مواجه شد.'),
-            backgroundColor: surface,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+        _showMessage('عملیات دریافت جایزه با خطا مواجه شد.');
       }
     } finally {
       if (mounted) {
@@ -105,9 +96,22 @@ class _RewardedAdButtonState extends State<RewardedAdButton> {
     }
   }
 
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: surface,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   @override
   void dispose() {
-    _adService?.dispose();
+    final service = _adService;
+    if (service != null) {
+      unawaited(service.dispose());
+    }
     super.dispose();
   }
 
