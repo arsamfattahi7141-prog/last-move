@@ -4,10 +4,17 @@ import '../game/mission_catalog.dart';
 import 'save_service.dart';
 
 class MissionService {
-  final SaveService _saveService = SaveService();
+  final SaveService _saveService;
+  final DateTime Function() _clock;
+
+  MissionService({
+    SaveService? saveService,
+    DateTime Function()? clock,
+  })  : _saveService = saveService ?? SaveService(),
+        _clock = clock ?? DateTime.now;
 
   String _today() {
-    final now = DateTime.now();
+    final now = _clock();
     final year = now.year.toString().padLeft(4, '0');
     final month = now.month.toString().padLeft(2, '0');
     final day = now.day.toString().padLeft(2, '0');
@@ -23,23 +30,18 @@ class MissionService {
       return data;
     }
 
-    final resetData = GameSaveData(
-      schemaVersion: data.schemaVersion,
-      highScore: data.highScore,
-      totalCoins: data.totalCoins,
-      gamesPlayed: data.gamesPlayed,
-      unlockedSkins: data.unlockedSkins,
-      ownedSkins: data.ownedSkins,
-      selectedSkinId: data.selectedSkinId,
-      completedMissions: data.completedMissions,
+    final resetData = _copyData(
+      data,
       dailyMissionProgress: const {},
       dailyMissionDate: today,
-      soundEnabled: data.soundEnabled,
-      vibrationEnabled: data.vibrationEnabled,
-      controlSensitivity: data.controlSensitivity,
     );
 
-    await _saveService.save(resetData);
+    final saved = await _saveService.save(resetData);
+
+    if (!saved) {
+      throw StateError('ذخیره مأموریت‌های روزانه ناموفق بود.');
+    }
+
     return resetData;
   }
 
@@ -89,25 +91,53 @@ class MissionService {
       progress[mission.id] = updated;
     }
 
-    final newData = GameSaveData(
-      schemaVersion: data.schemaVersion,
+    final newData = _copyData(
+      data,
       highScore: safeScore > data.highScore
           ? safeScore
           : data.highScore,
       totalCoins: data.totalCoins + earnedCoins,
       gamesPlayed: data.gamesPlayed + 1,
-      unlockedSkins: data.unlockedSkins,
-      ownedSkins: data.ownedSkins,
-      selectedSkinId: data.selectedSkinId,
       completedMissions: completedCount,
       dailyMissionProgress: progress,
       dailyMissionDate: data.dailyMissionDate,
+    );
+
+    final saved = await _saveService.save(newData);
+
+    if (!saved) {
+      throw StateError('ذخیره نتیجه بازی ناموفق بود.');
+    }
+
+    return newData;
+  }
+
+  GameSaveData _copyData(
+    GameSaveData data, {
+    int? highScore,
+    int? totalCoins,
+    int? gamesPlayed,
+    int? completedMissions,
+    Map<String, int>? dailyMissionProgress,
+    String? dailyMissionDate,
+  }) {
+    return GameSaveData(
+      schemaVersion: data.schemaVersion,
+      highScore: highScore ?? data.highScore,
+      totalCoins: totalCoins ?? data.totalCoins,
+      gamesPlayed: gamesPlayed ?? data.gamesPlayed,
+      unlockedSkins: data.unlockedSkins,
+      ownedSkins: data.ownedSkins,
+      selectedSkinId: data.selectedSkinId,
+      completedMissions:
+          completedMissions ?? data.completedMissions,
+      dailyMissionProgress:
+          dailyMissionProgress ?? data.dailyMissionProgress,
+      dailyMissionDate:
+          dailyMissionDate ?? data.dailyMissionDate,
       soundEnabled: data.soundEnabled,
       vibrationEnabled: data.vibrationEnabled,
       controlSensitivity: data.controlSensitivity,
     );
-
-    await _saveService.save(newData);
-    return newData;
   }
 }
