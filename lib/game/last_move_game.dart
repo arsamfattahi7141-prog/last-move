@@ -129,6 +129,22 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
     _ball?.moveHorizontally(deltaX, size.x);
   }
 
+  void pauseGame() {
+    if (!session.isPlaying) return;
+
+    session.pause();
+    overlays.add('paused');
+    pauseEngine();
+  }
+
+  void resumeGame() {
+    if (session.status != GameStatus.paused) return;
+
+    overlays.remove('paused');
+    session.resume();
+    resumeEngine();
+  }
+
   void _playHitFeedback() {
     if (_soundEnabled) {
       unawaited(
@@ -149,6 +165,7 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
     _playHitFeedback();
 
     session.finish();
+    overlays.remove('paused');
     overlays.add('gameOver');
     pauseEngine();
 
