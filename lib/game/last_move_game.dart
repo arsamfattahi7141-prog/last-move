@@ -137,6 +137,18 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
     overlays.add('pauseButton');
   }
 
+  @override
+  void onRemove() {
+    final service = _adService;
+    _adService = null;
+
+    if (service != null) {
+      unawaited(service.dispose());
+    }
+
+    super.onRemove();
+  }
+
   void moveBall(double deltaX) {
     if (!session.isPlaying) return;
     _ball?.moveHorizontally(deltaX, size.x);
