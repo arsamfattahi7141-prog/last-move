@@ -1,5 +1,7 @@
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import 'package:last_move/services/ad_config.dart';
 import 'package:last_move/services/ad_provider.dart';
 import 'package:last_move/services/ad_service.dart';
@@ -28,6 +30,11 @@ class FakeAdProvider implements AdProvider {
   Future<bool> showRewarded() async {
     rewardedCount++;
     return rewardedResult;
+  }
+
+  @override
+  Widget? buildBanner(String placement) {
+    return null;
   }
 
   @override
