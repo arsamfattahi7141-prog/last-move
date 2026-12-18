@@ -6,9 +6,9 @@ import 'ad_service.dart';
 class AdServiceFactory {
   final AdConfigStore configStore;
 
-  const AdServiceFactory({
-    this.configStore = const AdConfigStore(),
-  });
+  AdServiceFactory({
+    AdConfigStore? configStore,
+  }) : configStore = configStore ?? AdConfigStore();
 
   Future<AdService> create() async {
     final config = await configStore.load();
