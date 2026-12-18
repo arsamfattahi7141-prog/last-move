@@ -34,21 +34,25 @@ class ShopService {
   ShopService({SaveService? saveService})
       : _saveService = saveService ?? SaveService();
 
+  Future<GameSaveData> loadData() {
+    return _saveService.load();
+  }
+
   Future<ShopOperationResult> buyOrSelectSkin(
     String skinId,
   ) async {
-    final skin = SkinCatalog.skins.where(
+    final matchingSkins = SkinCatalog.skins.where(
       (item) => item.id == skinId,
     );
 
-    if (skin.isEmpty) {
+    if (matchingSkins.isEmpty) {
       return ShopOperationResult(
         status: ShopResultStatus.invalidSkin,
         data: await _saveService.load(),
       );
     }
 
-    final selectedSkin = skin.first;
+    final skin = matchingSkins.first;
     final currentData = await _saveService.load();
 
     if (currentData.ownedSkins.contains(skinId)) {
@@ -70,7 +74,7 @@ class ShopService {
       );
     }
 
-    if (currentData.totalCoins < selectedSkin.price) {
+    if (currentData.totalCoins < skin.price) {
       return ShopOperationResult(
         status: ShopResultStatus.insufficientCoins,
         data: currentData,
@@ -84,7 +88,7 @@ class ShopService {
 
     final updatedData = _copyData(
       currentData,
-      totalCoins: currentData.totalCoins - selectedSkin.price,
+      totalCoins: currentData.totalCoins - skin.price,
       ownedSkins: updatedOwnedSkins,
       unlockedSkins: updatedOwnedSkins.length - 1,
       selectedSkinId: skinId,
@@ -136,9 +140,16 @@ class ShopService {
         data: updatedData,
       );
     } catch (_) {
+      GameSaveData fallbackData;
+      try {
+        fallbackData = await _saveService.load();
+      } catch (_) {
+        fallbackData = updatedData;
+      }
+
       return ShopOperationResult(
         status: ShopResultStatus.saveFailed,
-        data: await _saveService.load(),
+        data: fallbackData,
       );
     }
   }
