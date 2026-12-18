@@ -5,6 +5,7 @@ import '../game/game_save_data.dart';
 import '../game/skin_catalog.dart';
 import '../services/save_service.dart';
 import '../widgets/ad_banner_slot.dart';
+import '../widgets/rewarded_ad_button.dart';
 
 class ShopScreen extends StatefulWidget {
   const ShopScreen({super.key});
@@ -82,6 +83,8 @@ class _ShopScreenState extends State<ShopScreen> {
     GameSaveData newData,
     String message,
   ) async {
+    if (_busy) return;
+
     setState(() {
       _busy = true;
     });
@@ -95,7 +98,10 @@ class _ShopScreenState extends State<ShopScreen> {
         setState(() {
           _data = newData;
         });
-        _showMessage(message);
+
+        if (message.isNotEmpty) {
+          _showMessage(message);
+        }
       } else {
         _showMessage('ذخیره اطلاعات ناموفق بود.');
       }
@@ -110,6 +116,16 @@ class _ShopScreenState extends State<ShopScreen> {
         });
       }
     }
+  }
+
+  void _handleRewardEarned(int amount) {
+    if (amount <= 0 || _busy) return;
+
+    final updatedData = _data.copyWith(
+      totalCoins: _data.totalCoins + amount,
+    );
+
+    _updateSave(updatedData, '');
   }
 
   void _showMessage(String message) {
@@ -147,6 +163,9 @@ class _ShopScreenState extends State<ShopScreen> {
                 _buildHeader(),
                 _buildWallet(),
                 const AdBannerSlot(placement: 'shop'),
+                RewardedAdButton(
+                  onRewardEarned: _handleRewardEarned,
+                ),
                 Expanded(
                   child: GridView.builder(
                     padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
@@ -466,4 +485,3 @@ extension on GameSaveData {
     );
   }
 }
-
