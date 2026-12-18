@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../game/game_save_data.dart';
 import '../services/save_service.dart';
+import '../widgets/ad_banner_slot.dart';
 
 class RecordsScreen extends StatefulWidget {
   const RecordsScreen({super.key});
@@ -127,6 +128,8 @@ class _RecordsScreenState extends State<RecordsScreen> {
                     ],
                   ),
                 ),
+                const SizedBox(height: 16),
+                const AdBannerSlot(placement: 'records'),
               ],
             ),
           );
@@ -280,4 +283,3 @@ class _RecordsScreenState extends State<RecordsScreen> {
     );
   }
 }
-
