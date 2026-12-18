@@ -11,6 +11,7 @@ class Obstacle extends RectangleComponent
   static const double horizontalMargin = 60;
 
   static final Random _random = Random();
+  static int _spawnSequence = 0;
 
   final void Function()? onPassed;
 
@@ -56,6 +57,30 @@ class Obstacle extends RectangleComponent
     add(RectangleHitbox());
   }
 
+  double _getNextHorizontalPosition() {
+    final gameWidth = game.size.x;
+    final halfWidth = size.x / 2;
+
+    final minX = max(horizontalMargin, halfWidth);
+    final maxX = min(
+      gameWidth - horizontalMargin,
+      gameWidth - halfWidth,
+    );
+
+    if (maxX <= minX) {
+      return gameWidth / 2;
+    }
+
+    _spawnSequence++;
+
+    // هر سومین بار مانع در مسیر مرکزی ظاهر می‌شود.
+    if (_spawnSequence % 3 == 0) {
+      return gameWidth / 2;
+    }
+
+    return minX + _random.nextDouble() * (maxX - minX);
+  }
+
   @override
   void update(double dt) {
     super.update(dt);
@@ -64,20 +89,7 @@ class Obstacle extends RectangleComponent
 
     if (position.y > game.size.y + size.y) {
       position.y = -size.y;
-
-      final halfWidth = size.x / 2;
-      final minX = max(horizontalMargin, halfWidth);
-      final maxX = min(
-        game.size.x - horizontalMargin,
-        game.size.x - halfWidth,
-      );
-
-      if (maxX > minX) {
-        position.x = minX +
-            _random.nextDouble() * (maxX - minX);
-      } else {
-        position.x = game.size.x / 2;
-      }
+      position.x = _getNextHorizontalPosition();
 
       onPassed?.call();
     }
