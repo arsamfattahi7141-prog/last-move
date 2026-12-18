@@ -1,7 +1,9 @@
+
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 
 import '../game/last_move_game.dart';
+import '../services/save_service.dart';
 
 class GameScreen extends StatefulWidget {
   const GameScreen({super.key});
@@ -13,10 +15,34 @@ class GameScreen extends StatefulWidget {
 class _GameScreenState extends State<GameScreen> {
   late LastMoveGame game;
 
+  double _controlSensitivity = 1.0;
+  bool _settingsLoaded = false;
+
   @override
   void initState() {
     super.initState();
     game = LastMoveGame();
+    _loadControlSettings();
+  }
+
+  Future<void> _loadControlSettings() async {
+    try {
+      final data = await SaveService().load();
+
+      if (!mounted) return;
+
+      setState(() {
+        _controlSensitivity =
+            data.controlSensitivity.clamp(0.5, 2.0).toDouble();
+        _settingsLoaded = true;
+      });
+    } catch (_) {
+      if (!mounted) return;
+
+      setState(() {
+        _settingsLoaded = true;
+      });
+    }
   }
 
   void restartGame() {
@@ -34,13 +60,19 @@ class _GameScreenState extends State<GameScreen> {
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
             onHorizontalDragUpdate: (details) {
-              if (constraints.maxWidth <= 0 || game.size.x <= 0) {
+              if (!_settingsLoaded ||
+                  constraints.maxWidth <= 0 ||
+                  game.size.x <= 0) {
                 return;
               }
 
               final scale = game.size.x / constraints.maxWidth;
 
-              game.moveBall(details.delta.dx * scale);
+              game.moveBall(
+                details.delta.dx *
+                    scale *
+                    _controlSensitivity,
+              );
             },
             child: GameWidget<LastMoveGame>(
               game: game,
