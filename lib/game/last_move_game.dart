@@ -10,6 +10,8 @@ import 'package:flutter/services.dart';
 
 import '../services/save_service.dart';
 import '../services/mission_service.dart';
+import '../services/ad_service.dart';
+import '../services/ad_service_factory.dart';
 import 'skin_catalog.dart';
 import 'ball.dart';
 import 'game_session.dart';
@@ -20,6 +22,8 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
   final GameSession session = GameSession();
   final SaveService _saveService = SaveService();
   final MissionService _missionService = MissionService();
+
+  AdService? _adService;
 
   late final TextComponent scoreText;
   Ball? _ball;
@@ -45,6 +49,12 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
 
     _soundEnabled = savedData.soundEnabled;
     _vibrationEnabled = savedData.vibrationEnabled;
+
+    try {
+      _adService = await AdServiceFactory().create();
+    } catch (_) {
+      // خطای سرویس تبلیغات نباید مانع اجرای بازی شود.
+    }
 
     final selectedSkin = SkinCatalog.getById(
       savedData.selectedSkinId,
@@ -175,7 +185,7 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
     overlays.add('gameOver');
     pauseEngine();
 
-    _saveGameResult();
+    unawaited(_saveGameResult());
   }
 
   Future<void> _saveGameResult() async {
@@ -185,6 +195,12 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
       );
     } catch (_) {
       // خطای ذخیره‌سازی نباید صفحه پایان بازی را متوقف کند.
+    }
+
+    try {
+      await _adService?.onGameCompleted();
+    } catch (_) {
+      // خطای تبلیغات نباید روی نتیجه بازی اثر بگذارد.
     }
   }
 
