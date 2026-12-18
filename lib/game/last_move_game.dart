@@ -6,7 +6,6 @@ import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart' show TextStyle, FontWeight;
 
-import '../services/save_service.dart';
 import '../services/mission_service.dart';
 import 'skin_catalog.dart';
 import 'ball.dart';
@@ -15,7 +14,6 @@ import 'obstacle.dart';
 
 class LastMoveGame extends FlameGame with HasCollisionDetection {
   final GameSession session = GameSession();
-  final SaveService _saveService = SaveService();
   final MissionService _missionService = MissionService();
 
   late final TextComponent scoreText;
@@ -35,7 +33,7 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
 
     session.start();
 
-    final savedData = await _saveService.load();
+    final savedData = await SaveService().load();
     final selectedSkin = SkinCatalog.getById(
       savedData.selectedSkinId,
     );
@@ -135,8 +133,8 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
       await _missionService.recordGameResult(
         score: session.score,
       );
-    } catch (error) {
-      // خطای ذخیره‌سازی نباید اجرای صفحه پایان بازی را متوقف کند.
+    } catch (_) {
+      // خطای ذخیره‌سازی نباید صفحه پایان بازی را متوقف کند.
     }
   }
 
