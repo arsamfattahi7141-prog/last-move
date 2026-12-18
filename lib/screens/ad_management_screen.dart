@@ -8,7 +8,8 @@ class AdManagementScreen extends StatefulWidget {
   const AdManagementScreen({super.key});
 
   @override
-  State<AdManagementScreen> createState() => _AdManagementScreenState();
+  State<AdManagementScreen> createState() =>
+      _AdManagementScreenState();
 }
 
 class _AdManagementScreenState extends State<AdManagementScreen> {
@@ -30,14 +31,24 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
   }
 
   Future<void> _loadConfig() async {
-    final config = await _store.load();
+    try {
+      final config = await _store.load();
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    setState(() {
-      _config = config;
-      _loading = false;
-    });
+      setState(() {
+        _config = config;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+
+      setState(() {
+        _loading = false;
+      });
+
+      _showMessage('خطا در بارگذاری تنظیمات.');
+    }
   }
 
   AdConfig _copyConfig({
@@ -60,7 +71,8 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
       rewardedEnabled:
           rewardedEnabled ?? _config.rewardedEnabled,
       interstitialEveryNGames:
-          interstitialEveryNGames ?? _config.interstitialEveryNGames,
+          interstitialEveryNGames ??
+              _config.interstitialEveryNGames,
       interstitialCooldownSeconds:
           interstitialCooldownSeconds ??
               _config.interstitialCooldownSeconds,
@@ -111,6 +123,8 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
   }
 
   Future<void> _resetConfig() async {
+    if (_saving) return;
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -144,17 +158,23 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
 
     if (confirmed != true) return;
 
-    final success = await _store.reset();
+    try {
+      final success = await _store.reset();
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    if (success) {
-      setState(() {
-        _config = const AdConfig();
-      });
-      _showMessage('تنظیمات به حالت پیش‌فرض برگشت.');
-    } else {
-      _showMessage('بازنشانی انجام نشد.');
+      if (success) {
+        setState(() {
+          _config = const AdConfig();
+        });
+        _showMessage('تنظیمات به حالت پیش‌فرض برگشت.');
+      } else {
+        _showMessage('بازنشانی انجام نشد.');
+      }
+    } catch (_) {
+      if (mounted) {
+        _showMessage('خطا در بازنشانی تنظیمات.');
+      }
     }
   }
 
@@ -193,7 +213,8 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
                 _sectionTitle('وضعیت تبلیغات'),
                 _switchTile(
                   title: 'فعال‌سازی کلی تبلیغات',
-                  subtitle: 'کل سیستم تبلیغات را روشن یا خاموش می‌کند.',
+                  subtitle:
+                      'کل سیستم تبلیغات را روشن یا خاموش می‌کند.',
                   value: _config.adsEnabled,
                   onChanged: (value) => _updateConfig(
                     _copyConfig(adsEnabled: value),
@@ -255,12 +276,15 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
                 _sectionTitle('زمان‌بندی تبلیغات'),
                 _sliderCard(
                   title: 'فاصله تبلیغ تمام‌صفحه',
-                  description: 'بعد از چند بازی یک تبلیغ نمایش داده شود؟',
-                  value: _config.interstitialEveryNGames.toDouble(),
+                  description:
+                      'بعد از چند بازی یک تبلیغ نمایش داده شود؟',
+                  value:
+                      _config.interstitialEveryNGames.toDouble(),
                   min: 1,
                   max: 20,
                   divisions: 19,
-                  valueLabel: '${_config.interstitialEveryNGames} بازی',
+                  valueLabel:
+                      '${_config.interstitialEveryNGames} بازی',
                   onChanged: (value) => _updateConfig(
                     _copyConfig(
                       interstitialEveryNGames: value.round(),
@@ -270,9 +294,10 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
                 const SizedBox(height: 12),
                 _sliderCard(
                   title: 'فاصله زمانی تبلیغ',
-                  description: 'حداقل زمان بین دو تبلیغ تمام‌صفحه.',
-                  value:
-                      _config.interstitialCooldownSeconds.toDouble(),
+                  description:
+                      'حداقل زمان بین دو تبلیغ تمام‌صفحه.',
+                  value: _config.interstitialCooldownSeconds
+                      .toDouble(),
                   min: 30,
                   max: 600,
                   divisions: 19,
@@ -287,7 +312,8 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
                 const SizedBox(height: 12),
                 _sliderCard(
                   title: 'جایزه تماشای تبلیغ',
-                  description: 'تعداد سکه‌ای که بازیکن دریافت می‌کند.',
+                  description:
+                      'تعداد سکه‌ای که بازیکن دریافت می‌کند.',
                   value: _config.rewardedCoins.toDouble(),
                   min: 10,
                   max: 500,
@@ -307,7 +333,8 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
                   style: OutlinedButton.styleFrom(
                     foregroundColor: cream,
                     side: const BorderSide(color: Colors.white24),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    padding:
+                        const EdgeInsets.symmetric(vertical: 14),
                   ),
                 ),
                 const SizedBox(height: 18),
@@ -392,36 +419,45 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
   }) {
     return Container(
       margin: const EdgeInsets.only(bottom: 9),
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 5),
       decoration: BoxDecoration(
-        color: panel,
         borderRadius: BorderRadius.circular(15),
         border: Border.all(color: Colors.white10),
       ),
-      child: SwitchListTile(
-        contentPadding: EdgeInsets.zero,
-        activeThumbColor: accent,
-        activeTrackColor: accent.withValues(alpha: 0.35),
-        title: Text(
-          title,
-          style: const TextStyle(
-            color: cream,
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
+      child: Material(
+        color: panel,
+        borderRadius: BorderRadius.circular(15),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 13,
+            vertical: 5,
           ),
-        ),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Text(
-            subtitle,
-            style: const TextStyle(
-              color: Colors.white54,
-              fontSize: 10,
+          child: SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            activeThumbColor: accent,
+            activeTrackColor: accent.withValues(alpha: 0.35),
+            title: Text(
+              title,
+              style: const TextStyle(
+                color: cream,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+              ),
             ),
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                subtitle,
+                style: const TextStyle(
+                  color: Colors.white54,
+                  fontSize: 10,
+                ),
+              ),
+            ),
+            value: value,
+            onChanged: _saving ? null : onChanged,
           ),
         ),
-        value: value,
-        onChanged: _saving ? null : onChanged,
       ),
     );
   }
@@ -505,11 +541,14 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
                 ),
               )
             : const Icon(Icons.save_rounded),
-        label: Text(_saving ? 'در حال ذخیره...' : 'ذخیره تنظیمات'),
+        label: Text(
+          _saving ? 'در حال ذخیره...' : 'ذخیره تنظیمات',
+        ),
         style: ElevatedButton.styleFrom(
           backgroundColor: accent,
           foregroundColor: background,
-          disabledBackgroundColor: accent.withValues(alpha: 0.4),
+          disabledBackgroundColor:
+              accent.withValues(alpha: 0.4),
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
