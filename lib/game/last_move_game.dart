@@ -234,7 +234,7 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
   }
 
   void _updateStage() {
-    final newStage = (session.score ~/ 10) + 1;
+    final newStage = session.stage;
 
     if (newStage == _currentStage) return;
 
@@ -243,7 +243,7 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
     // با ورود به هر مرحله، سرعت کمی افزایش پیدا می‌کند.
     _currentSpeed = min(_currentSpeed + 25, 600);
 
-    stageText.text = 'STAGE: $_currentStage';
+    stageText.text = 'STAGE: ${session.stage}';
   }
 
   void _checkObstacleCollisions() {
@@ -301,4 +301,3 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
     scoreText.text = 'SCORE: ${session.score}';
   }
 }
-
