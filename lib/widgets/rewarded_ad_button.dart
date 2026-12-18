@@ -117,6 +117,13 @@ class _RewardedAdButtonState extends State<RewardedAdButton> {
 
   @override
   Widget build(BuildContext context) {
+    if (!_loading &&
+        (_adService == null ||
+            !_adService!.config.adsEnabled ||
+            !_adService!.config.rewardedEnabled)) {
+      return const SizedBox.shrink();
+    }
+
     return Container(
       margin: const EdgeInsets.fromLTRB(18, 12, 18, 4),
       padding: const EdgeInsets.all(14),
@@ -174,7 +181,8 @@ class _RewardedAdButtonState extends State<RewardedAdButton> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: accent,
                 foregroundColor: const Color(0xFF171918),
-                disabledBackgroundColor: accent.withValues(alpha: 0.25),
+                disabledBackgroundColor:
+                    accent.withValues(alpha: 0.25),
                 elevation: 0,
                 padding: const EdgeInsets.symmetric(horizontal: 13),
                 shape: RoundedRectangleBorder(
