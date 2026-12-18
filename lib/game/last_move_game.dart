@@ -1,10 +1,12 @@
 
+import 'dart:async';
 import 'dart:math';
 import 'dart:ui' show Color, Paint;
 
 import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart' show TextStyle, FontWeight;
+import 'package:flutter/services.dart';
 
 import '../services/save_service.dart';
 import '../services/mission_service.dart';
@@ -24,6 +26,9 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
   double _difficultyTimer = 0;
   double _currentSpeed = 300;
 
+  bool _soundEnabled = true;
+  bool _vibrationEnabled = true;
+
   @override
   Color backgroundColor() {
     return const Color(0xFF35383A);
@@ -36,6 +41,10 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
     session.start();
 
     final savedData = await _saveService.load();
+
+    _soundEnabled = savedData.soundEnabled;
+    _vibrationEnabled = savedData.vibrationEnabled;
+
     final selectedSkin = SkinCatalog.getById(
       savedData.selectedSkinId,
     );
@@ -120,8 +129,24 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
     _ball?.moveHorizontally(deltaX, size.x);
   }
 
+  void _playHitFeedback() {
+    if (_soundEnabled) {
+      unawaited(
+        SystemSound.play(SystemSoundType.click),
+      );
+    }
+
+    if (_vibrationEnabled) {
+      unawaited(
+        HapticFeedback.mediumImpact(),
+      );
+    }
+  }
+
   void handleBallHit() {
     if (!session.isPlaying) return;
+
+    _playHitFeedback();
 
     session.finish();
     overlays.add('gameOver');
