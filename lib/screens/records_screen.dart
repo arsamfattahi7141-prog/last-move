@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import '../game/game_save_data.dart';
@@ -14,6 +15,11 @@ class _RecordsScreenState extends State<RecordsScreen> {
   final SaveService _saveService = SaveService();
 
   late Future<GameSaveData> _recordsFuture;
+
+  static const Color background = Color(0xFF171918);
+  static const Color surface = Color(0xFF252824);
+  static const Color accent = Color(0xFFC5AA75);
+  static const Color cream = Color(0xFFF2EBDD);
 
   @override
   void initState() {
@@ -33,19 +39,22 @@ class _RecordsScreenState extends State<RecordsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF292B2C),
+      backgroundColor: background,
       appBar: AppBar(
-        title: const Text('رکوردهای من'),
-        backgroundColor: const Color(0xFF292B2C),
+        title: const Text(
+          'رکوردهای من',
+          style: TextStyle(fontWeight: FontWeight.w800),
+        ),
+        backgroundColor: background,
+        foregroundColor: cream,
+        elevation: 0,
       ),
       body: FutureBuilder<GameSaveData>(
         future: _recordsFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
-              child: CircularProgressIndicator(
-                color: Color(0xFFB8A77A),
-              ),
+              child: CircularProgressIndicator(color: accent),
             );
           }
 
@@ -53,7 +62,7 @@ class _RecordsScreenState extends State<RecordsScreen> {
             return const Center(
               child: Text(
                 'خطا در خواندن اطلاعات',
-                style: TextStyle(color: Colors.white),
+                style: TextStyle(color: cream),
               ),
             );
           }
@@ -61,53 +70,61 @@ class _RecordsScreenState extends State<RecordsScreen> {
           final data = snapshot.data ?? const GameSaveData();
 
           return RefreshIndicator(
-            color: const Color(0xFFB8A77A),
+            color: accent,
+            backgroundColor: surface,
             onRefresh: _refreshRecords,
             child: ListView(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.fromLTRB(19, 12, 19, 28),
               children: [
-                const Icon(
-                  Icons.emoji_events_rounded,
-                  color: Color(0xFFB8A77A),
-                  size: 80,
-                ),
-                const SizedBox(height: 12),
-                const Center(
-                  child: Text(
-                    'آمار بازی',
-                    style: TextStyle(
-                      color: Color(0xFFF0E8D8),
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
+                _buildHeader(),
+                const SizedBox(height: 22),
+                _buildBestScore(data.highScore),
+                const SizedBox(height: 15),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildSmallRecord(
+                        icon: Icons.sports_esports_rounded,
+                        title: 'تعداد بازی‌ها',
+                        value: '${data.gamesPlayed}',
+                      ),
                     ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _buildSmallRecord(
+                        icon: Icons.monetization_on_rounded,
+                        title: 'مجموع سکه‌ها',
+                        value: '${data.totalCoins}',
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 22),
+                Container(
+                  padding: const EdgeInsets.all(15),
+                  decoration: BoxDecoration(
+                    color: surface,
+                    borderRadius: BorderRadius.circular(15),
+                    border: Border.all(color: Colors.white10),
                   ),
-                ),
-                const SizedBox(height: 28),
-                _recordCard(
-                  icon: Icons.emoji_events_outlined,
-                  title: 'بالاترین امتیاز',
-                  value: '${data.highScore}',
-                ),
-                const SizedBox(height: 14),
-                _recordCard(
-                  icon: Icons.sports_esports_outlined,
-                  title: 'تعداد بازی‌ها',
-                  value: '${data.gamesPlayed}',
-                ),
-                const SizedBox(height: 14),
-                _recordCard(
-                  icon: Icons.monetization_on_outlined,
-                  title: 'مجموع سکه‌ها',
-                  value: '${data.totalCoins}',
-                ),
-                const SizedBox(height: 24),
-                const Center(
-                  child: Text(
-                    'اطلاعات روی همین دستگاه ذخیره می‌شوند.',
-                    style: TextStyle(
-                      color: Colors.white54,
-                      fontSize: 12,
-                    ),
+                  child: const Row(
+                    children: [
+                      Icon(
+                        Icons.save_outlined,
+                        color: accent,
+                        size: 20,
+                      ),
+                      SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'اطلاعات بازی روی همین دستگاه ذخیره می‌شوند.',
+                          style: TextStyle(
+                            color: Colors.white60,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -118,43 +135,144 @@ class _RecordsScreenState extends State<RecordsScreen> {
     );
   }
 
-  Widget _recordCard({
+  Widget _buildHeader() {
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'YOUR STATISTICS',
+          style: TextStyle(
+            color: accent,
+            fontSize: 10,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 2.5,
+          ),
+        ),
+        SizedBox(height: 8),
+        Text(
+          'عملکرد تو در بازی',
+          style: TextStyle(
+            color: cream,
+            fontSize: 23,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+        SizedBox(height: 5),
+        Text(
+          'رکوردها و آمار پیشرفتت را اینجا ببین.',
+          style: TextStyle(
+            color: Colors.white54,
+            fontSize: 12,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildBestScore(int score) {
+    return Container(
+      padding: const EdgeInsets.all(23),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(21),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFF45402F),
+            Color(0xFF302D24),
+            Color(0xFF22251F),
+          ],
+        ),
+        border: Border.all(
+          color: accent.withValues(alpha: 0.4),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.2),
+            blurRadius: 18,
+            offset: const Offset(0, 7),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          const Icon(
+            Icons.emoji_events_rounded,
+            color: accent,
+            size: 43,
+          ),
+          const SizedBox(height: 13),
+          const Text(
+            'BEST SCORE',
+            style: TextStyle(
+              color: accent,
+              fontSize: 10,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 2.5,
+            ),
+          ),
+          const SizedBox(height: 7),
+          Text(
+            '$score',
+            style: const TextStyle(
+              color: cream,
+              fontSize: 49,
+              fontWeight: FontWeight.w900,
+              height: 1.1,
+            ),
+          ),
+          const SizedBox(height: 5),
+          const Text(
+            'بالاترین امتیاز ثبت‌شده',
+            style: TextStyle(
+              color: Colors.white60,
+              fontSize: 12,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSmallRecord({
     required IconData icon,
     required String title,
     required String value,
   }) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(13, 17, 13, 16),
       decoration: BoxDecoration(
-        color: const Color(0xFF35383A),
-        borderRadius: BorderRadius.circular(16),
+        color: surface,
+        borderRadius: BorderRadius.circular(17),
         border: Border.all(
-          color: const Color(0xFFB8A77A).withValues(alpha: 0.35),
+          color: Colors.white.withValues(alpha: 0.07),
         ),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(
             icon,
-            color: const Color(0xFFB8A77A),
-            size: 30,
+            color: accent,
+            size: 25,
           ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(
-                color: Color(0xFFF0E8D8),
-                fontSize: 15,
-              ),
-            ),
-          ),
+          const SizedBox(height: 15),
           Text(
             value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              color: Color(0xFFB8A77A),
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
+              color: cream,
+              fontSize: 24,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            title,
+            style: const TextStyle(
+              color: Colors.white54,
+              fontSize: 11,
             ),
           ),
         ],
@@ -162,3 +280,4 @@ class _RecordsScreenState extends State<RecordsScreen> {
     );
   }
 }
+
