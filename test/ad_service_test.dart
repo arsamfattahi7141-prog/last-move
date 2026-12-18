@@ -1,6 +1,7 @@
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:last_move/services/ad_config.dart';
 import 'package:last_move/services/ad_provider.dart';
@@ -42,6 +43,12 @@ class FakeAdProvider implements AdProvider {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   group('AdService', () {
     test('does not initialize provider when ads are disabled', () async {
       final provider = FakeAdProvider();
@@ -57,7 +64,7 @@ void main() {
       expect(await service.watchRewardedAd(), 0);
     });
 
-    test('initializes provider when ads are enabled', () async {
+    test('initializes provider only once', () async {
       final provider = FakeAdProvider();
       final service = AdService(
         config: const AdConfig(adsEnabled: true),
@@ -112,6 +119,36 @@ void main() {
       expect(provider.interstitialCount, 1);
     });
 
+    test('keeps completed game count between service instances', () async {
+      final firstProvider = FakeAdProvider();
+      final firstService = AdService(
+        config: const AdConfig(
+          adsEnabled: true,
+          interstitialEveryNGames: 3,
+        ),
+        provider: firstProvider,
+      );
+
+      await firstService.initialize();
+
+      expect(await firstService.onGameCompleted(), false);
+      expect(await firstService.onGameCompleted(), false);
+
+      final secondProvider = FakeAdProvider();
+      final secondService = AdService(
+        config: const AdConfig(
+          adsEnabled: true,
+          interstitialEveryNGames: 3,
+        ),
+        provider: secondProvider,
+      );
+
+      await secondService.initialize();
+
+      expect(await secondService.onGameCompleted(), true);
+      expect(secondProvider.interstitialCount, 1);
+    });
+
     test('does not show interstitial when disabled', () async {
       final provider = FakeAdProvider();
       final service = AdService(
@@ -151,6 +188,7 @@ void main() {
     test('does not reward when rewarded ad is not completed', () async {
       final provider = FakeAdProvider()
         ..rewardedResult = false;
+
       final service = AdService(
         config: const AdConfig(
           adsEnabled: true,
