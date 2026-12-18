@@ -19,9 +19,10 @@ class _ShopScreenState extends State<ShopScreen> {
   bool _loading = true;
   bool _busy = false;
 
-  static const Color background = Color(0xFF292B2C);
-  static const Color panel = Color(0xFF35383A);
-  static const Color accent = Color(0xFFB8A77A);
+  static const Color background = Color(0xFF171918);
+  static const Color surface = Color(0xFF252824);
+  static const Color accent = Color(0xFFC5AA75);
+  static const Color cream = Color(0xFFF2EBDD);
 
   @override
   void initState() {
@@ -49,9 +50,7 @@ class _ShopScreenState extends State<ShopScreen> {
 
     if (_ownsSkin(skin.id)) {
       await _updateSave(
-        _data.copyWith(
-          selectedSkinId: skin.id,
-        ),
+        _data.copyWith(selectedSkinId: skin.id),
         'اسکین ${skin.name} انتخاب شد.',
       );
       return;
@@ -116,7 +115,7 @@ class _ShopScreenState extends State<ShopScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: panel,
+        backgroundColor: surface,
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -127,9 +126,16 @@ class _ShopScreenState extends State<ShopScreen> {
     return Scaffold(
       backgroundColor: background,
       appBar: AppBar(
-        title: const Text('فروشگاه اسکین‌ها'),
         backgroundColor: background,
-        foregroundColor: const Color(0xFFF0E8D8),
+        foregroundColor: cream,
+        elevation: 0,
+        title: const Text(
+          'فروشگاه',
+          style: TextStyle(
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.4,
+          ),
+        ),
       ),
       body: _loading
           ? const Center(
@@ -137,21 +143,23 @@ class _ShopScreenState extends State<ShopScreen> {
             )
           : Column(
               children: [
+                _buildHeader(),
                 _buildWallet(),
                 Expanded(
                   child: GridView.builder(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
                     itemCount: SkinCatalog.skins.length,
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
-                      crossAxisSpacing: 14,
-                      mainAxisSpacing: 14,
-                      childAspectRatio: 0.78,
+                      crossAxisSpacing: 13,
+                      mainAxisSpacing: 13,
+                      childAspectRatio: 0.72,
                     ),
                     itemBuilder: (context, index) {
-                      final skin = SkinCatalog.skins[index];
-                      return _buildSkinCard(skin);
+                      return _buildSkinCard(
+                        SkinCatalog.skins[index],
+                      );
                     },
                   ),
                 ),
@@ -160,40 +168,119 @@ class _ShopScreenState extends State<ShopScreen> {
     );
   }
 
+  Widget _buildHeader() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 15),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'COLLECTION',
+            style: TextStyle(
+              color: accent,
+              fontSize: 10,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 2.5,
+            ),
+          ),
+          const SizedBox(height: 7),
+          const Text(
+            'کلکسیون اسکین‌ها',
+            style: TextStyle(
+              color: cream,
+              fontSize: 23,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            'ظاهر توپت رو انتخاب کن و سبک خودت رو بساز.',
+            style: TextStyle(
+              color: cream.withValues(alpha: 0.55),
+              fontSize: 12,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildWallet() {
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-      padding: const EdgeInsets.all(18),
+      margin: const EdgeInsets.fromLTRB(18, 0, 18, 5),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 17,
+        vertical: 15,
+      ),
       decoration: BoxDecoration(
-        color: panel,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFF39372D),
+            Color(0xFF282820),
+            Color(0xFF22251F),
+          ],
+        ),
         border: Border.all(
-          color: accent.withValues(alpha: 0.4),
+          color: accent.withValues(alpha: 0.35),
         ),
       ),
       child: Row(
         children: [
-          const Icon(
-            Icons.monetization_on_rounded,
-            color: accent,
-            size: 32,
+          Container(
+            width: 43,
+            height: 43,
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: const Icon(
+              Icons.monetization_on_rounded,
+              color: accent,
+              size: 27,
+            ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 13),
           const Expanded(
-            child: Text(
-              'موجودی سکه',
-              style: TextStyle(
-                color: Colors.white70,
-                fontSize: 15,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'موجودی کیف پول',
+                  style: TextStyle(
+                    color: cream,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                  ),
+                ),
+                SizedBox(height: 3),
+                Text(
+                  'سکه‌های قابل استفاده',
+                  style: TextStyle(
+                    color: Colors.white54,
+                    fontSize: 10,
+                  ),
+                ),
+              ],
             ),
           ),
           Text(
             '${_data.totalCoins}',
             style: const TextStyle(
               color: accent,
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
+              fontSize: 25,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const SizedBox(width: 5),
+          const Text(
+            'COINS',
+            style: TextStyle(
+              color: Colors.white54,
+              fontSize: 9,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ],
@@ -206,75 +293,144 @@ class _ShopScreenState extends State<ShopScreen> {
     final selected = _data.selectedSkinId == skin.id;
 
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.fromLTRB(11, 12, 11, 11),
       decoration: BoxDecoration(
-        color: panel,
-        borderRadius: BorderRadius.circular(16),
+        color: surface,
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: selected ? accent : Colors.white12,
-          width: selected ? 2 : 1,
+          color: selected
+              ? accent.withValues(alpha: 0.9)
+              : Colors.white.withValues(alpha: 0.07),
+          width: selected ? 1.7 : 1,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.18),
+            blurRadius: 12,
+            offset: const Offset(0, 5),
+          ),
+        ],
       ),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                skin.id.toUpperCase(),
+                style: const TextStyle(
+                  color: Colors.white38,
+                  fontSize: 8,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1,
+                ),
+              ),
+              if (selected)
+                const Icon(
+                  Icons.verified_rounded,
+                  color: accent,
+                  size: 17,
+                )
+              else if (owned)
+                const Icon(
+                  Icons.check_circle_outline_rounded,
+                  color: Colors.white54,
+                  size: 16,
+                ),
+            ],
+          ),
           Expanded(
             child: Center(
               child: Container(
-                width: 66,
-                height: 66,
+                width: 77,
+                height: 77,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: skin.color,
+                  gradient: RadialGradient(
+                    center: const Alignment(-0.3, -0.35),
+                    radius: 0.85,
+                    colors: [
+                      Colors.white.withValues(alpha: 0.85),
+                      skin.color,
+                      skin.color.withValues(alpha: 0.75),
+                    ],
+                    stops: const [0, 0.22, 1],
+                  ),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.3),
+                    width: 1.5,
+                  ),
                   boxShadow: [
                     BoxShadow(
-                      color: skin.glowColor.withValues(alpha: 0.45),
-                      blurRadius: 22,
-                      spreadRadius: 4,
+                      color: skin.glowColor.withValues(alpha: 0.35),
+                      blurRadius: 23,
+                      spreadRadius: 2,
                     ),
                   ],
+                ),
+                child: Center(
+                  child: Container(
+                    width: 15,
+                    height: 15,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white.withValues(alpha: 0.65),
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
           Text(
             skin.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              color: Color(0xFFF0E8D8),
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
+              color: cream,
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 5),
           Text(
-            owned ? 'خریداری شده' : '${skin.price} سکه',
-            style: const TextStyle(
-              color: accent,
-              fontSize: 13,
+            owned ? 'در کلکسیون تو' : '${skin.price} سکه',
+            style: TextStyle(
+              color: owned ? Colors.white54 : accent,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
             ),
           ),
           const SizedBox(height: 10),
           SizedBox(
             width: double.infinity,
+            height: 37,
             child: ElevatedButton(
-              onPressed: _busy
+              onPressed: _busy || selected
                   ? null
-                  : selected
-                      ? null
-                      : () => _buyOrSelectSkin(skin),
+                  : () => _buyOrSelectSkin(skin),
               style: ElevatedButton.styleFrom(
-                backgroundColor: accent,
+                backgroundColor: selected ? surface : accent,
                 foregroundColor: background,
-                disabledBackgroundColor: Colors.white12,
-                disabledForegroundColor: Colors.white54,
-                padding: const EdgeInsets.symmetric(vertical: 9),
+                disabledBackgroundColor:
+                    selected ? accent.withValues(alpha: 0.18) : surface,
+                disabledForegroundColor:
+                    selected ? accent : Colors.white38,
+                elevation: 0,
+                padding: EdgeInsets.zero,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(11),
+                ),
               ),
               child: Text(
                 selected
                     ? 'انتخاب شده'
                     : owned
-                        ? 'انتخاب'
-                        : 'خرید',
+                        ? 'انتخاب اسکین'
+                        : 'خرید اسکین',
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
           ),
