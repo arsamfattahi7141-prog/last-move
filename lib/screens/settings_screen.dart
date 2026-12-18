@@ -1,4 +1,4 @@
-
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 
 import '../game/game_save_data.dart';
@@ -154,10 +154,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               children: [
                 _buildHeader(),
                 const SizedBox(height: 28),
-                _sectionTitle(
-                  'عمومی',
-                  Icons.tune_rounded,
-                ),
+                _sectionTitle('عمومی', Icons.tune_rounded),
                 const SizedBox(height: 14),
                 _buildSwitchTile(
                   icon: Icons.volume_up_rounded,
@@ -179,19 +176,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   },
                 ),
                 const SizedBox(height: 30),
-                _sectionTitle(
-                  'کنترل بازی',
-                  Icons.gamepad_rounded,
-                ),
+                _sectionTitle('کنترل بازی', Icons.gamepad_rounded),
                 const SizedBox(height: 14),
                 _buildSensitivityCard(),
-                const SizedBox(height: 28),
-                _sectionTitle(
-                  'ابزارهای توسعه',
-                  Icons.build_circle_outlined,
-                ),
-                const SizedBox(height: 14),
-                _buildAdManagementTile(),
+
+                if (kDebugMode) ...[
+                  const SizedBox(height: 28),
+                  _sectionTitle(
+                    'ابزارهای توسعه',
+                    Icons.build_circle_outlined,
+                  ),
+                  const SizedBox(height: 14),
+                  _buildAdManagementTile(),
+                ],
+
                 const SizedBox(height: 24),
                 _buildSaveStatus(),
                 const SizedBox(height: 30),
@@ -260,11 +258,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget _sectionTitle(String title, IconData icon) {
     return Row(
       children: [
-        Icon(
-          icon,
-          color: accent,
-          size: 21,
-        ),
+        Icon(icon, color: accent, size: 21),
         const SizedBox(width: 9),
         Text(
           title,
@@ -306,10 +300,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             color: accent.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(13),
           ),
-          child: Icon(
-            icon,
-            color: accent,
-          ),
+          child: Icon(icon, color: accent),
         ),
         title: Text(
           title,
