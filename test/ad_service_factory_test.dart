@@ -2,6 +2,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:last_move/services/ad_config.dart';
 import 'package:last_move/services/ad_config_store.dart';
 import 'package:last_move/services/ad_service_factory.dart';
 
