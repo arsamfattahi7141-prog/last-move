@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../game/game_save_data.dart';
 import '../game/skin_catalog.dart';
 import '../services/save_service.dart';
+import '../widgets/ad_banner_slot.dart';
 
 class ShopScreen extends StatefulWidget {
   const ShopScreen({super.key});
@@ -145,6 +146,7 @@ class _ShopScreenState extends State<ShopScreen> {
               children: [
                 _buildHeader(),
                 _buildWallet(),
+                const AdBannerSlot(placement: 'shop'),
                 Expanded(
                   child: GridView.builder(
                     padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
@@ -464,3 +466,4 @@ extension on GameSaveData {
     );
   }
 }
+
