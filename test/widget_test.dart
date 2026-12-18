@@ -9,7 +9,7 @@ void main() {
       const TestApp(),
     );
 
-    expect(find.text('LAST MOVE'), findsOneWidget);
+    expect(find.text('LAST MOVE'), findsNWidgets(2));
     expect(find.text('شروع بازی'), findsOneWidget);
     expect(find.text('رکوردها'), findsOneWidget);
     expect(find.text('فروشگاه'), findsOneWidget);
