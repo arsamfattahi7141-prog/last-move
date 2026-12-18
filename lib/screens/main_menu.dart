@@ -5,6 +5,7 @@ import 'game_screen.dart';
 import 'records_screen.dart';
 import 'shop_screen.dart';
 import 'missions_screen.dart';
+import 'settings_screen.dart';
 
 class MainMenu extends StatelessWidget {
   const MainMenu({super.key});
@@ -29,8 +30,8 @@ class MainMenu extends StatelessWidget {
                   padding: const EdgeInsets.all(24),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
+                      const SizedBox(height: 20),
                       Container(
                         width: 104,
                         height: 104,
@@ -119,7 +120,13 @@ class MainMenu extends StatelessWidget {
                       _menuButton(
                         icon: Icons.settings_outlined,
                         title: 'تنظیمات',
-                        onTap: null,
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const SettingsScreen(),
+                            ),
+                          );
+                        },
                       ),
                       const SizedBox(height: 28),
                       const Text(
@@ -139,6 +146,7 @@ class MainMenu extends StatelessWidget {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
+                      const SizedBox(height: 20),
                     ],
                   ),
                 ),
@@ -153,26 +161,31 @@ class MainMenu extends StatelessWidget {
   static Widget _menuButton({
     required IconData icon,
     required String title,
-    required VoidCallback? onTap,
+    required VoidCallback onTap,
   }) {
     return SizedBox(
       width: double.infinity,
       height: 58,
       child: OutlinedButton.icon(
         onPressed: onTap,
-        icon: Icon(
-          icon,
-          color: onTap == null ? Colors.white30 : accent,
+        icon: const Icon(
+          Icons.circle,
+          color: accent,
+          size: 0,
         ),
-        label: Text(title),
+        label: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: accent),
+            const SizedBox(width: 10),
+            Text(title),
+          ],
+        ),
         style: OutlinedButton.styleFrom(
           backgroundColor: panel,
           foregroundColor: const Color(0xFFF0E8D8),
-          disabledForegroundColor: Colors.white30,
           side: BorderSide(
-            color: onTap == null
-                ? Colors.white12
-                : accent.withValues(alpha: 0.45),
+            color: accent.withValues(alpha: 0.45),
           ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
