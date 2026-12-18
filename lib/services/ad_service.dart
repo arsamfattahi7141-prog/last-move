@@ -1,4 +1,6 @@
 
+import 'package:flutter/widgets.dart';
+
 import 'ad_config.dart';
 import 'ad_provider.dart';
 
@@ -27,7 +29,9 @@ class AdService {
 
   /// بررسی نمایش تبلیغ بنری در محل موردنظر
   bool shouldShowBanner(String placement) {
-    if (!config.adsEnabled || !config.bannerEnabled) {
+    if (!_initialized ||
+        !config.adsEnabled ||
+        !config.bannerEnabled) {
       return false;
     }
 
@@ -41,6 +45,15 @@ class AdService {
       default:
         return false;
     }
+  }
+
+  /// ساخت بنر در صورت فعال بودن تنظیمات
+  Widget? buildBanner(String placement) {
+    if (!shouldShowBanner(placement)) {
+      return null;
+    }
+
+    return provider.buildBanner(placement);
   }
 
   /// بررسی تبلیغ تمام‌صفحه پس از پایان بازی
@@ -80,7 +93,6 @@ class AdService {
   }
 
   /// نمایش تبلیغ جایزه‌دار و برگرداندن مقدار سکه
-  /// اگر تبلیغ کامل نمایش داده نشود، پاداش صفر است.
   Future<int> watchRewardedAd() async {
     if (!_initialized ||
         !config.adsEnabled ||
