@@ -1,4 +1,6 @@
 
+import 'package:flutter/widgets.dart';
+
 abstract class AdProvider {
   /// آماده‌سازی سرویس تبلیغات
   Future<void> initialize();
@@ -10,6 +12,12 @@ abstract class AdProvider {
   /// نمایش تبلیغ جایزه‌دار
   /// true یعنی کاربر تبلیغ را کامل دیده و پاداش گرفته است.
   Future<bool> showRewarded();
+
+  /// ساخت ویجت تبلیغ بنری برای محل موردنظر.
+  /// پیاده‌سازی سرویس واقعی این متد را بازنویسی می‌کند.
+  Widget? buildBanner(String placement) {
+    return null;
+  }
 
   /// آزادسازی منابع سرویس
   Future<void> dispose();
@@ -32,5 +40,11 @@ class DisabledAdProvider implements AdProvider {
   }
 
   @override
+  Widget? buildBanner(String placement) {
+    return null;
+  }
+
+  @override
   Future<void> dispose() async {}
 }
+
