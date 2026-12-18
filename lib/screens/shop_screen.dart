@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../game/game_save_data.dart';
 import '../game/skin_catalog.dart';
-import '../services/save_service.dart';
+import '../services/shop_service.dart';
 import '../widgets/ad_banner_slot.dart';
 import '../widgets/rewarded_ad_button.dart';
 
@@ -15,7 +15,7 @@ class ShopScreen extends StatefulWidget {
 }
 
 class _ShopScreenState extends State<ShopScreen> {
-  final SaveService _saveService = SaveService();
+  final ShopService _shopService = ShopService();
 
   GameSaveData _data = const GameSaveData();
   bool _loading = true;
@@ -33,14 +33,24 @@ class _ShopScreenState extends State<ShopScreen> {
   }
 
   Future<void> _loadData() async {
-    final data = await _saveService.load();
+    try {
+      final result = await _shopService.loadData();
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    setState(() {
-      _data = data;
-      _loading = false;
-    });
+      setState(() {
+        _data = result;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+
+      setState(() {
+        _loading = false;
+      });
+
+      _showMessage('بارگذاری اطلاعات ناموفق بود.');
+    }
   }
 
   bool _ownsSkin(String id) {
@@ -50,69 +60,45 @@ class _ShopScreenState extends State<ShopScreen> {
   Future<void> _buyOrSelectSkin(SkinData skin) async {
     if (_busy) return;
 
-    if (_ownsSkin(skin.id)) {
-      await _updateSave(
-        _data.copyWith(selectedSkinId: skin.id),
-        'اسکین ${skin.name} انتخاب شد.',
-      );
-      return;
-    }
-
-    if (_data.totalCoins < skin.price) {
-      _showMessage('سکه کافی نداری.');
-      return;
-    }
-
-    final newOwnedSkins = [
-      ..._data.ownedSkins,
-      skin.id,
-    ];
-
-    await _updateSave(
-      _data.copyWith(
-        totalCoins: _data.totalCoins - skin.price,
-        ownedSkins: newOwnedSkins,
-        unlockedSkins: newOwnedSkins.length - 1,
-        selectedSkinId: skin.id,
-      ),
-      'اسکین ${skin.name} خریداری شد.',
-    );
-  }
-
-  Future<bool> _updateSave(
-    GameSaveData newData,
-    String message,
-  ) async {
-    if (_busy) return false;
-
     setState(() {
       _busy = true;
     });
 
     try {
-      final success = await _saveService.save(newData);
+      final result = await _shopService.buyOrSelectSkin(skin.id);
 
-      if (!mounted) return false;
+      if (!mounted) return;
 
-      if (success) {
-        setState(() {
-          _data = newData;
-        });
+      setState(() {
+        _data = result.data;
+      });
 
-        if (message.isNotEmpty) {
-          _showMessage(message);
-        }
-
-        return true;
+      switch (result.status) {
+        case ShopResultStatus.purchased:
+          _showMessage('اسکین ${skin.name} خریداری شد.');
+          break;
+        case ShopResultStatus.selected:
+          _showMessage('اسکین ${skin.name} انتخاب شد.');
+          break;
+        case ShopResultStatus.alreadySelected:
+          break;
+        case ShopResultStatus.insufficientCoins:
+          _showMessage('سکه کافی نداری.');
+          break;
+        case ShopResultStatus.invalidSkin:
+          _showMessage('این اسکین معتبر نیست.');
+          break;
+        case ShopResultStatus.invalidAmount:
+          _showMessage('مقدار سکه معتبر نیست.');
+          break;
+        case ShopResultStatus.saveFailed:
+          _showMessage('ذخیره اطلاعات ناموفق بود.');
+          break;
       }
-
-      _showMessage('ذخیره اطلاعات ناموفق بود.');
-      return false;
     } catch (_) {
       if (mounted) {
-        _showMessage('خطا در ذخیره اطلاعات.');
+        _showMessage('خطا در انجام عملیات فروشگاه.');
       }
-      return false;
     } finally {
       if (mounted) {
         setState(() {
@@ -125,11 +111,40 @@ class _ShopScreenState extends State<ShopScreen> {
   Future<bool> _handleRewardEarned(int amount) async {
     if (amount <= 0 || _busy) return false;
 
-    final updatedData = _data.copyWith(
-      totalCoins: _data.totalCoins + amount,
-    );
+    setState(() {
+      _busy = true;
+    });
 
-    return _updateSave(updatedData, '');
+    try {
+      final result = await _shopService.addCoins(amount);
+
+      if (!mounted) return false;
+
+      if (!result.succeeded) {
+        setState(() {
+          _data = result.data;
+        });
+        _showMessage('افزودن سکه ناموفق بود.');
+        return false;
+      }
+
+      setState(() {
+        _data = result.data;
+      });
+
+      return true;
+    } catch (_) {
+      if (mounted) {
+        _showMessage('خطا در افزودن سکه‌ها.');
+      }
+      return false;
+    } finally {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+        });
+      }
+    }
   }
 
   void _showMessage(String message) {
@@ -461,31 +476,6 @@ class _ShopScreenState extends State<ShopScreen> {
           ),
         ],
       ),
-    );
-  }
-}
-
-extension on GameSaveData {
-  GameSaveData copyWith({
-    int? totalCoins,
-    int? unlockedSkins,
-    List<String>? ownedSkins,
-    String? selectedSkinId,
-  }) {
-    return GameSaveData(
-      schemaVersion: schemaVersion,
-      highScore: highScore,
-      totalCoins: totalCoins ?? this.totalCoins,
-      gamesPlayed: gamesPlayed,
-      unlockedSkins: unlockedSkins ?? this.unlockedSkins,
-      ownedSkins: ownedSkins ?? this.ownedSkins,
-      selectedSkinId: selectedSkinId ?? this.selectedSkinId,
-      completedMissions: completedMissions,
-      dailyMissionProgress: dailyMissionProgress,
-      dailyMissionDate: dailyMissionDate,
-      soundEnabled: soundEnabled,
-      vibrationEnabled: vibrationEnabled,
-      controlSensitivity: controlSensitivity,
     );
   }
 }
