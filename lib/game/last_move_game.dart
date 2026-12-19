@@ -31,7 +31,7 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
   Ball? _ball;
 
   double _difficultyTimer = 0;
-  double _currentSpeed = 300;
+  double _currentSpeed = 280;
 
   int _currentStage = 1;
 
@@ -39,9 +39,7 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
   bool _vibrationEnabled = true;
 
   @override
-  Color backgroundColor() {
-    return const Color(0xFF35383A);
-  }
+  Color backgroundColor() => const Color(0xFF35383A);
 
   @override
   Future<void> onLoad() async {
@@ -64,6 +62,7 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
       savedData.selectedSkinId,
     );
 
+    // دیواره‌های کناری مسیر
     add(
       RectangleComponent(
         position: Vector2(size.x * 0.08, size.y / 2),
@@ -82,14 +81,15 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
       ),
     );
 
-    for (var i = 0; i < 6; i++) {
+    // نشانه‌های مسیر
+    for (var i = 0; i < 7; i++) {
       add(
         RectangleComponent(
           position: Vector2(
             size.x / 2,
-            size.y * (0.12 + i * 0.16),
+            size.y * (0.08 + i * 0.14),
           ),
-          size: Vector2(4, 38),
+          size: Vector2(4, 34),
           anchor: Anchor.center,
           paint: Paint()..color = const Color(0xFFB8B5AA),
         ),
@@ -124,34 +124,33 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
     add(stageText);
 
     _ball = Ball(
-      position: Vector2(size.x / 2, size.y * 0.78),
+      position: Vector2(size.x / 2, size.y * 0.80),
       onHit: handleBallHit,
       ballColor: selectedSkin.color,
     );
 
     add(_ball!);
 
-    add(
-      Obstacle(
-        position: Vector2(size.x / 2, size.y * 0.25),
-        obstacleSize: Vector2(100, 18),
-        onPassed: () {
-          session.addScore(1);
-        },
-      ),
-    );
-
-    add(
-      Obstacle(
-        position: Vector2(size.x / 2, size.y * 0.55),
-        obstacleSize: Vector2(100, 18),
-        onPassed: () {
-          session.addScore(1);
-        },
-      ),
-    );
+    // سه مانع با فاصله مناسب برای شروع بازی
+    _addObstacle(size.y * 0.16);
+    _addObstacle(size.y * 0.43);
+    _addObstacle(size.y * 0.70);
 
     overlays.add('pauseButton');
+  }
+
+  void _addObstacle(double y) {
+    add(
+      Obstacle(
+        position: Vector2(size.x / 2, y),
+        obstacleSize: Vector2(100, 18),
+        onPassed: () {
+          if (session.isPlaying) {
+            session.addScore(1);
+          }
+        },
+      ),
+    );
   }
 
   @override
@@ -239,8 +238,6 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
     if (newStage == _currentStage) return;
 
     _currentStage = newStage;
-
-    // با ورود به هر مرحله، سرعت کمی افزایش پیدا می‌کند.
     _currentSpeed = min(_currentSpeed + 25, 600);
 
     stageText.text = 'STAGE: ${session.stage}';
