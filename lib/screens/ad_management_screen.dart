@@ -519,7 +519,7 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
                     ? Image.file(
                         File(_media!.path),
                         fit: BoxFit.contain,
-                        errorBuilder: (_, __, ___) => const Center(
+                        errorBuilder: (_, _, _) => const Center(
                           child: Icon(
                             Icons.broken_image_rounded,
                             color: orange,
