@@ -13,10 +13,11 @@ class GameScreen extends StatefulWidget {
 }
 
 class _GameScreenState extends State<GameScreen> {
-  static const Color background = Color(0xFF171918);
-  static const Color panel = Color(0xFF252824);
-  static const Color accent = Color(0xFFC5AA75);
-  static const Color cream = Color(0xFFF2EBDD);
+  static const Color background = Color(0xFF171D20);
+  static const Color panel = Color(0xFF263438);
+  static const Color accent = Color(0xFF55D6BE);
+  static const Color orange = Color(0xFFFFB45C);
+  static const Color cream = Color(0xFFE8E9DF);
 
   late LastMoveGame game;
 
@@ -65,7 +66,7 @@ class _GameScreenState extends State<GameScreen> {
         margin: const EdgeInsets.all(28),
         padding: const EdgeInsets.all(25),
         decoration: BoxDecoration(
-          color: panel,
+          color: panel.withValues(alpha: 0.97),
           borderRadius: BorderRadius.circular(26),
           border: Border.all(
             color: accent.withValues(alpha: 0.65),
@@ -73,7 +74,7 @@ class _GameScreenState extends State<GameScreen> {
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.4),
+              color: Colors.black.withValues(alpha: 0.45),
               blurRadius: 28,
               offset: const Offset(0, 12),
             ),
@@ -144,7 +145,7 @@ class _GameScreenState extends State<GameScreen> {
                 style: OutlinedButton.styleFrom(
                   foregroundColor: cream,
                   side: BorderSide(
-                    color: accent.withValues(alpha: 0.45),
+                    color: orange.withValues(alpha: 0.65),
                   ),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
@@ -201,15 +202,15 @@ class _GameScreenState extends State<GameScreen> {
         margin: const EdgeInsets.all(26),
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: panel,
+          color: panel.withValues(alpha: 0.97),
           borderRadius: BorderRadius.circular(26),
           border: Border.all(
-            color: accent.withValues(alpha: 0.65),
+            color: orange.withValues(alpha: 0.65),
             width: 1.3,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.35),
+              color: Colors.black.withValues(alpha: 0.4),
               blurRadius: 28,
               offset: const Offset(0, 12),
             ),
@@ -222,16 +223,16 @@ class _GameScreenState extends State<GameScreen> {
               width: 76,
               height: 76,
               decoration: BoxDecoration(
-                color: accent.withValues(alpha: 0.13),
+                color: orange.withValues(alpha: 0.13),
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: accent.withValues(alpha: 0.5),
+                  color: orange.withValues(alpha: 0.5),
                   width: 1.2,
                 ),
               ),
               child: const Icon(
                 Icons.sports_esports_rounded,
-                color: accent,
+                color: orange,
                 size: 38,
               ),
             ),
@@ -389,7 +390,7 @@ class _GameScreenState extends State<GameScreen> {
                           right: 16,
                         ),
                         child: Material(
-                          color: panel.withValues(alpha: 0.92),
+                          color: panel.withValues(alpha: 0.94),
                           shape: const CircleBorder(),
                           child: IconButton(
                             tooltip: 'توقف بازی',
