@@ -17,10 +17,11 @@ class _MissionsScreenState extends State<MissionsScreen> {
 
   late Future<GameSaveData> _dataFuture;
 
-  static const Color background = Color(0xFF171918);
-  static const Color surface = Color(0xFF252824);
-  static const Color accent = Color(0xFFC5AA75);
-  static const Color cream = Color(0xFFF2EBDD);
+  static const Color background = Color(0xFF171D20);
+  static const Color surface = Color(0xFF263438);
+  static const Color accent = Color(0xFF55D6BE);
+  static const Color orange = Color(0xFFFFB45C);
+  static const Color cream = Color(0xFFE8E9DF);
 
   @override
   void initState() {
@@ -130,7 +131,7 @@ class _MissionsScreenState extends State<MissionsScreen> {
                     children: [
                       Icon(
                         Icons.autorenew_rounded,
-                        color: accent,
+                        color: orange,
                         size: 18,
                       ),
                       SizedBox(width: 9),
@@ -198,9 +199,9 @@ class _MissionsScreenState extends State<MissionsScreen> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xFF39372D),
-            Color(0xFF282820),
-            Color(0xFF22251F),
+            Color(0xFF28534F),
+            Color(0xFF263F40),
+            Color(0xFF263438),
           ],
         ),
         border: Border.all(
@@ -275,14 +276,15 @@ class _MissionsScreenState extends State<MissionsScreen> {
                 width: 37,
                 height: 37,
                 decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.13),
+                  color: (completed ? accent : orange)
+                      .withValues(alpha: 0.13),
                   borderRadius: BorderRadius.circular(11),
                 ),
                 child: Center(
                   child: Text(
                     number.toString().padLeft(2, '0'),
-                    style: const TextStyle(
-                      color: accent,
+                    style: TextStyle(
+                      color: completed ? accent : orange,
                       fontWeight: FontWeight.w900,
                       fontSize: 13,
                     ),
@@ -345,7 +347,7 @@ class _MissionsScreenState extends State<MissionsScreen> {
               value: percentage,
               minHeight: 8,
               backgroundColor: Colors.white10,
-              color: completed ? accent : const Color(0xFF9B8B65),
+              color: completed ? accent : orange,
             ),
           ),
           const SizedBox(height: 14),
@@ -355,14 +357,14 @@ class _MissionsScreenState extends State<MissionsScreen> {
             children: [
               const Icon(
                 Icons.monetization_on_rounded,
-                color: accent,
+                color: orange,
                 size: 19,
               ),
               const SizedBox(width: 6),
               Text(
                 '+${mission.reward} سکه',
                 style: const TextStyle(
-                  color: accent,
+                  color: orange,
                   fontWeight: FontWeight.w800,
                   fontSize: 12,
                 ),
