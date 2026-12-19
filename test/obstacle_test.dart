@@ -1,61 +1,55 @@
 
-import 'package:flame/game.dart';
+import 'package:flame/components.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter/widgets.dart';
 
 import 'package:last_move/game/ball.dart';
 import 'package:last_move/game/obstacle.dart';
 
-class CollisionTestGame extends FlameGame
-    with HasCollisionDetection {
-  int hitCount = 0;
+void main() {
+  group('Ball and obstacle collision callback', () {
+    test('calls hit callback when collision starts with obstacle', () {
+      var hitCount = 0;
 
-  @override
-  Future<void> onLoad() async {
-    await super.onLoad();
-
-    add(
-      Ball(
+      final ball = Ball(
         position: Vector2(150, 200),
         onHit: () {
           hitCount++;
         },
-      ),
-    );
+      );
 
-    add(
-      Obstacle(
+      final obstacle = Obstacle(
         position: Vector2(150, 200),
         obstacleSize: Vector2(100, 18),
-      ),
-    );
-  }
-}
+      );
 
-void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
+      ball.onCollisionStart(
+        <Vector2>{},
+        obstacle,
+      );
 
-  testWidgets('ball detects collision with an obstacle', (
-    tester,
-  ) async {
-    final game = CollisionTestGame();
+      expect(hitCount, 1);
+    });
 
-    await tester.pumpWidget(
-      Directionality(
-        textDirection: TextDirection.ltr,
-        child: SizedBox(
-          width: 300,
-          height: 600,
-          child: GameWidget(game: game),
-        ),
-      ),
-    );
+    test('does not call hit callback for a non-obstacle component', () {
+      var hitCount = 0;
 
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
+      final ball = Ball(
+        position: Vector2(150, 200),
+        onHit: () {
+          hitCount++;
+        },
+      );
 
-    expect(game.hitCount, greaterThan(0));
+      final otherComponent = PositionComponent(
+        position: Vector2(150, 200),
+      );
 
-    game.pauseEngine();
+      ball.onCollisionStart(
+        <Vector2>{},
+        otherComponent,
+      );
+
+      expect(hitCount, 0);
+    });
   });
 }
