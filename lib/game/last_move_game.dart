@@ -17,6 +17,7 @@ import 'ball.dart';
 import 'game_session.dart';
 import 'game_status.dart';
 import 'obstacle.dart';
+import 'game_environment.dart';
 
 class LastMoveGame extends FlameGame with HasCollisionDetection {
   final GameSession session = GameSession();
@@ -39,7 +40,7 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
   bool _vibrationEnabled = true;
 
   @override
-  Color backgroundColor() => const Color(0xFF35383A);
+  Color backgroundColor() => const Color(0xFF171D20);
 
   @override
   Future<void> onLoad() async {
@@ -62,24 +63,8 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
       savedData.selectedSkinId,
     );
 
-    // دیواره‌های کناری مسیر
-    add(
-      RectangleComponent(
-        position: Vector2(size.x * 0.08, size.y / 2),
-        size: Vector2(5, size.y),
-        anchor: Anchor.center,
-        paint: Paint()..color = const Color(0xFF77766F),
-      ),
-    );
-
-    add(
-      RectangleComponent(
-        position: Vector2(size.x * 0.92, size.y / 2),
-        size: Vector2(5, size.y),
-        anchor: Anchor.center,
-        paint: Paint()..color = const Color(0xFF77766F),
-      ),
-    );
+    // محیط گرافیکی باید پشت تمام اجزای بازی قرار بگیرد.
+    add(GameEnvironment());
 
     // نشانه‌های مسیر
     for (var i = 0; i < 7; i++) {
@@ -131,7 +116,6 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
 
     add(_ball!);
 
-    // سه مانع با فاصله مناسب برای شروع بازی
     _addObstacle(size.y * 0.16);
     _addObstacle(size.y * 0.43);
     _addObstacle(size.y * 0.70);
