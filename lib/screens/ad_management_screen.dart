@@ -8,8 +8,7 @@ class AdManagementScreen extends StatefulWidget {
   const AdManagementScreen({super.key});
 
   @override
-  State<AdManagementScreen> createState() =>
-      _AdManagementScreenState();
+  State<AdManagementScreen> createState() => _AdManagementScreenState();
 }
 
 class _AdManagementScreenState extends State<AdManagementScreen> {
@@ -399,42 +398,48 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
   }) {
     return Container(
       margin: const EdgeInsets.only(bottom: 9),
-      decoration: BoxDecoration(
+      child: Material(
         color: panel,
         borderRadius: BorderRadius.circular(15),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.07),
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 13,
-          vertical: 5,
-        ),
-        child: SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          activeThumbColor: accent,
-          activeTrackColor: accent.withValues(alpha: 0.35),
-          title: Text(
-            title,
-            style: const TextStyle(
-              color: cream,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
+        clipBehavior: Clip.antiAlias,
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.07),
             ),
           ),
-          subtitle: Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Text(
-              subtitle,
-              style: const TextStyle(
-                color: Colors.white54,
-                fontSize: 10,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 13,
+              vertical: 5,
+            ),
+            child: SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              activeThumbColor: accent,
+              activeTrackColor: accent.withValues(alpha: 0.35),
+              title: Text(
+                title,
+                style: const TextStyle(
+                  color: cream,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
+              subtitle: Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  subtitle,
+                  style: const TextStyle(
+                    color: Colors.white54,
+                    fontSize: 10,
+                  ),
+                ),
+              ),
+              value: value,
+              onChanged: _saving ? null : onChanged,
             ),
           ),
-          value: value,
-          onChanged: _saving ? null : onChanged,
         ),
       ),
     );
@@ -578,4 +583,3 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
     );
   }
 }
-
