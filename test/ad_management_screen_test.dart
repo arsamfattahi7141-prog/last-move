@@ -17,6 +17,12 @@ void main() {
   testWidgets(
     'loads the ad management screen with default settings',
     (tester) async {
+      await tester.view.setPhysicalSize(const Size(1080, 1920));
+      await tester.view.setDevicePixelRatio(1);
+
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
       await tester.pumpWidget(
         const MaterialApp(
           home: AdManagementScreen(),
@@ -26,10 +32,27 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('مدیریت تبلیغات'), findsOneWidget);
-      expect(find.text('فعال‌سازی کلی تبلیغات'), findsOneWidget);
-      expect(find.text('تبلیغات بنری'), findsOneWidget);
-      expect(find.text('تبلیغات تمام‌صفحه'), findsOneWidget);
-      expect(find.text('تبلیغات جایزه‌دار'), findsOneWidget);
+
+      final scrollable = find.byType(Scrollable);
+
+      final labels = [
+        'فعال‌سازی کلی تبلیغات',
+        'تبلیغات بنری',
+        'تبلیغات تمام‌صفحه',
+        'تبلیغات جایزه‌دار',
+      ];
+
+      for (final label in labels) {
+        final finder = find.text(label);
+
+        await tester.scrollUntilVisible(
+          finder,
+          250,
+          scrollable: scrollable,
+        );
+
+        expect(finder, findsOneWidget);
+      }
 
       final config = await AdConfigStore().load();
       expect(config.adsEnabled, isFalse);
@@ -39,6 +62,12 @@ void main() {
   testWidgets(
     'saves changed ad settings',
     (tester) async {
+      await tester.view.setPhysicalSize(const Size(1080, 1920));
+      await tester.view.setDevicePixelRatio(1);
+
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
       await tester.pumpWidget(
         const MaterialApp(
           home: AdManagementScreen(),
@@ -78,6 +107,12 @@ void main() {
   testWidgets(
     'shows confirmation before resetting settings',
     (tester) async {
+      await tester.view.setPhysicalSize(const Size(1080, 1920));
+      await tester.view.setDevicePixelRatio(1);
+
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
       await AdConfigStore().save(
         const AdConfig(adsEnabled: true),
       );
