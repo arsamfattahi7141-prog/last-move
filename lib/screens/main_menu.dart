@@ -1,6 +1,8 @@
 
+import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 
+import '../game/last_move_game.dart';
 import '../widgets/ad_banner_slot.dart';
 import 'game_screen.dart';
 import 'records_screen.dart';
@@ -8,291 +10,228 @@ import 'shop_screen.dart';
 import 'missions_screen.dart';
 import 'settings_screen.dart';
 
-class MainMenu extends StatelessWidget {
+class MainMenu extends StatefulWidget {
   const MainMenu({super.key});
 
-  static const Color background = Color(0xFF171918);
-  static const Color surface = Color(0xFF252824);
-  static const Color accent = Color(0xFFC5AA75);
-  static const Color cream = Color(0xFFF2EBDD);
+  @override
+  State<MainMenu> createState() => _MainMenuState();
+}
+
+class _MainMenuState extends State<MainMenu> {
+  static const Color accent = Color(0xFF55D6BE);
+  static const Color orange = Color(0xFFFFB45C);
+  static const Color cream = Color(0xFFE8E9DF);
+
+  late final LastMoveGame _previewGame;
+
+  @override
+  void initState() {
+    super.initState();
+    _previewGame = LastMoveGame(previewMode: true);
+  }
+
+  void _startGame() {
+    _previewGame.pauseEngine();
+
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const GameScreen(),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: background,
+      backgroundColor: const Color(0xFF171D20),
       body: Stack(
         children: [
-          Positioned(
-            top: -130,
-            right: -100,
-            child: Container(
-              width: 310,
-              height: 310,
+          Positioned.fill(
+            child: GameWidget<LastMoveGame>(
+              game: _previewGame,
+            ),
+          ),
+          Positioned.fill(
+            child: DecoratedBox(
               decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
                   colors: [
-                    accent.withValues(alpha: 0.16),
-                    accent.withValues(alpha: 0.0),
+                    const Color(0xFF101719).withValues(alpha: 0.60),
+                    Colors.transparent,
+                    const Color(0xFF101719).withValues(alpha: 0.88),
                   ],
+                  stops: const [0, 0.42, 1],
                 ),
               ),
             ),
           ),
           SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                return SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(22, 18, 22, 28),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: constraints.maxHeight - 46,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text(
-                              'aVaJ.LaB',
-                              style: TextStyle(
-                                color: accent,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 1.5,
-                              ),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 7,
-                              ),
-                              decoration: BoxDecoration(
-                                color: surface,
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(
-                                  color: Colors.white10,
-                                ),
-                              ),
-                              child: const Text(
-                                'ARCADE GAME',
-                                style: TextStyle(
-                                  color: Colors.white60,
-                                  fontSize: 10,
-                                  letterSpacing: 1.3,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ],
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'aVaJ.LaB',
+                        style: TextStyle(
+                          color: accent,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.5,
                         ),
-                        const SizedBox(height: 34),
-                        Container(
-                          padding: const EdgeInsets.fromLTRB(
-                            22, 28, 22, 26,
-                          ),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(26),
-                            gradient: const LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [
-                                Color(0xFF34372F),
-                                Color(0xFF222520),
-                                Color(0xFF1C1F1B),
-                              ],
-                            ),
-                            border: Border.all(
-                              color: accent.withValues(alpha: 0.25),
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.3),
-                                blurRadius: 24,
-                                offset: const Offset(0, 12),
-                              ),
-                            ],
-                          ),
-                          child: Column(
-                            children: [
-                              Container(
-                                width: 112,
-                                height: 112,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  gradient: const LinearGradient(
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                    colors: [
-                                      Color(0xFFE0C895),
-                                      Color(0xFF8C754D),
-                                      Color(0xFF51432F),
-                                    ],
-                                  ),
-                                  border: Border.all(
-                                    color: Colors.white24,
-                                    width: 2,
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: accent.withValues(alpha: 0.2),
-                                      blurRadius: 25,
-                                      spreadRadius: 2,
-                                    ),
-                                  ],
-                                ),
-                                child: const Icon(
-                                  Icons.circle,
-                                  color: Color(0xFF29251D),
-                                  size: 65,
-                                ),
-                              ),
-                              const SizedBox(height: 25),
-                              const Text(
-                                'LAST MOVE',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: cream,
-                                  fontSize: 34,
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: 3,
-                                ),
-                              ),
-                              const SizedBox(height: 9),
-                              const Text(
-                                'EVERY MOVE COUNTS',
-                                style: TextStyle(
-                                  color: accent,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 2.4,
-                                ),
-                              ),
-                              const SizedBox(height: 18),
-                              Container(
-                                width: 42,
-                                height: 2,
-                                decoration: BoxDecoration(
-                                  color: accent,
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                              ),
-                              const SizedBox(height: 15),
-                              const Text(
-                                'آماده‌ای رکورد جدیدی ثبت کنی؟',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: Colors.white70,
-                                  fontSize: 13,
-                                ),
-                              ),
-                            ],
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 7,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.45),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: Colors.white24),
+                        ),
+                        child: const Text(
+                          'ARCADE GAME',
+                          style: TextStyle(
+                            color: cream,
+                            fontSize: 10,
+                            letterSpacing: 1.3,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
-                        const SizedBox(height: 30),
-                        _menuButton(
-                          title: 'شروع بازی',
-                          subtitle: 'وارد مسیر شو و رکورد بزن',
-                          icon: Icons.play_arrow_rounded,
-                          primary: true,
-                          onTap: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => const GameScreen(),
-                              ),
-                            );
-                          },
-                        ),
-                        const SizedBox(height: 13),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _smallMenuButton(
-                                title: 'فروشگاه',
-                                icon: Icons.shopping_bag_outlined,
-                                onTap: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) => const ShopScreen(),
-                                    ),
-                                  );
-                                },
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: _smallMenuButton(
-                                title: 'رکوردها',
-                                icon: Icons.emoji_events_outlined,
-                                onTap: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) => const RecordsScreen(),
-                                    ),
-                                  );
-                                },
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        _menuButton(
-                          title: 'مأموریت‌های روزانه',
-                          subtitle: 'چالش‌ها را کامل کن و جایزه بگیر',
-                          icon: Icons.flag_outlined,
-                          onTap: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => const MissionsScreen(),
-                              ),
-                            );
-                          },
-                        ),
-                        const SizedBox(height: 12),
-                        _menuButton(
-                          title: 'تنظیمات',
-                          subtitle: 'صدا، لرزش و کنترل بازی',
-                          icon: Icons.tune_rounded,
-                          onTap: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => const SettingsScreen(),
-                              ),
-                            );
-                          },
-                        ),
-                        const AdBannerSlot(placement: 'menu'),
-                        const SizedBox(height: 28),
-                        const Divider(color: Colors.white12),
-                        const SizedBox(height: 13),
-                        const Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'LAST MOVE',
-                              style: TextStyle(
-                                color: Colors.white38,
-                                fontSize: 10,
-                                letterSpacing: 1.5,
-                              ),
-                            ),
-                            Text(
-                              'POWERED BY aVaJ.LaB',
-                              style: TextStyle(
-                                color: accent,
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 0.8,
-                              ),
-                            ),
-                          ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 75),
+                  const Text(
+                    'LAST MOVE',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: cream,
+                      fontSize: 38,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 4,
+                      shadows: [
+                        Shadow(
+                          color: Colors.black87,
+                          blurRadius: 18,
                         ),
                       ],
                     ),
                   ),
-                );
-              },
+                  const SizedBox(height: 8),
+                  const Text(
+                    'EVERY MOVE COUNTS',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: accent,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 3,
+                    ),
+                  ),
+                  const SizedBox(height: 115),
+                  Container(
+                    padding: const EdgeInsets.all(17),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF11191B)
+                          .withValues(alpha: 0.88),
+                      borderRadius: BorderRadius.circular(22),
+                      border: Border.all(
+                        color: accent.withValues(alpha: 0.45),
+                      ),
+                    ),
+                    child: Column(
+                      children: [
+                        const Text(
+                          'آماده‌ای رکورد جدیدی ثبت کنی؟',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: cream,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 15),
+                        SizedBox(
+                          width: double.infinity,
+                          height: 57,
+                          child: ElevatedButton.icon(
+                            onPressed: _startGame,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: accent,
+                              foregroundColor: const Color(0xFF102321),
+                              elevation: 5,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                            icon: const Icon(
+                              Icons.play_arrow_rounded,
+                              size: 30,
+                            ),
+                            label: const Text(
+                              'شروع بازی',
+                              style: TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _smallButton(
+                                'فروشگاه',
+                                Icons.shopping_bag_outlined,
+                                () => _open(const ShopScreen()),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: _smallButton(
+                                'رکوردها',
+                                Icons.emoji_events_outlined,
+                                () => _open(const RecordsScreen()),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        _wideButton(
+                          'مأموریت‌های روزانه',
+                          Icons.flag_outlined,
+                          () => _open(const MissionsScreen()),
+                        ),
+                        const SizedBox(height: 10),
+                        _wideButton(
+                          'تنظیمات',
+                          Icons.tune_rounded,
+                          () => _open(const SettingsScreen()),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const AdBannerSlot(placement: 'menu'),
+                  const SizedBox(height: 18),
+                  const Text(
+                    'POWERED BY aVaJ.LaB',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Colors.white60,
+                      fontSize: 10,
+                      letterSpacing: 1.5,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -300,79 +239,38 @@ class MainMenu extends StatelessWidget {
     );
   }
 
-  static Widget _menuButton({
-    required String title,
-    required String subtitle,
-    required IconData icon,
-    required VoidCallback onTap,
-    bool primary = false,
-  }) {
+  void _open(Widget page) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => page,
+      ),
+    );
+  }
+
+  Widget _smallButton(
+    String title,
+    IconData icon,
+    VoidCallback onTap,
+  ) {
     return Material(
-      color: primary ? accent : surface,
-      borderRadius: BorderRadius.circular(17),
+      color: const Color(0xFF263438).withValues(alpha: 0.95),
+      borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(17),
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 17,
-            vertical: 15,
-          ),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(17),
-            border: Border.all(
-              color: primary
-                  ? accent
-                  : Colors.white.withValues(alpha: 0.07),
-            ),
-          ),
-          child: Row(
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 15),
+          child: Column(
             children: [
-              Container(
-                width: 45,
-                height: 45,
-                decoration: BoxDecoration(
-                  color: primary
-                      ? Colors.black.withValues(alpha: 0.09)
-                      : accent.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(13),
+              Icon(icon, color: orange, size: 25),
+              const SizedBox(height: 7),
+              Text(
+                title,
+                style: const TextStyle(
+                  color: cream,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
                 ),
-                child: Icon(
-                  icon,
-                  color: primary ? background : accent,
-                  size: 25,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        color: primary ? background : cream,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitle,
-                      style: TextStyle(
-                        color: primary
-                            ? background.withValues(alpha: 0.7)
-                            : Colors.white54,
-                        fontSize: 11,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(
-                Icons.arrow_forward_ios_rounded,
-                color: primary ? background : accent,
-                size: 15,
               ),
             ],
           ),
@@ -381,34 +279,40 @@ class MainMenu extends StatelessWidget {
     );
   }
 
-  static Widget _smallMenuButton({
-    required String title,
-    required IconData icon,
-    required VoidCallback onTap,
-  }) {
+  Widget _wideButton(
+    String title,
+    IconData icon,
+    VoidCallback onTap,
+  ) {
     return Material(
-      color: surface,
-      borderRadius: BorderRadius.circular(17),
+      color: const Color(0xFF263438).withValues(alpha: 0.95),
+      borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(17),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 19),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(17),
-            border: Border.all(color: Colors.white12),
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 15,
+            vertical: 14,
           ),
-          child: Column(
+          child: Row(
             children: [
-              Icon(icon, color: accent, size: 27),
-              const SizedBox(height: 9),
-              Text(
-                title,
-                style: const TextStyle(
-                  color: cream,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
+              Icon(icon, color: accent, size: 23),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    color: cream,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
+              ),
+              const Icon(
+                Icons.arrow_forward_ios_rounded,
+                color: accent,
+                size: 14,
               ),
             ],
           ),
