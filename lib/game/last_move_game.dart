@@ -20,6 +20,10 @@ import 'obstacle.dart';
 import 'game_environment.dart';
 
 class LastMoveGame extends FlameGame with HasCollisionDetection {
+  LastMoveGame({this.previewMode = false});
+
+  final bool previewMode;
+
   final GameSession session = GameSession();
   final SaveService _saveService = SaveService();
   final MissionService _missionService = MissionService();
@@ -46,7 +50,9 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
   Future<void> onLoad() async {
     await super.onLoad();
 
-    session.start();
+    if (!previewMode) {
+      session.start();
+    }
 
     final savedData = await _saveService.load();
 
@@ -63,10 +69,8 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
       savedData.selectedSkinId,
     );
 
-    // محیط گرافیکی باید پشت تمام اجزای بازی قرار بگیرد.
     add(GameEnvironment());
 
-    // نشانه‌های مسیر
     for (var i = 0; i < 7; i++) {
       add(
         RectangleComponent(
@@ -120,6 +124,15 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
     _addObstacle(size.y * 0.43);
     _addObstacle(size.y * 0.70);
 
+    if (!previewMode) {
+      overlays.add('pauseButton');
+    }
+  }
+
+  void startFromPreview() {
+    if (session.status != GameStatus.ready) return;
+
+    session.start();
     overlays.add('pauseButton');
   }
 
