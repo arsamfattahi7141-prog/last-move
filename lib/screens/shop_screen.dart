@@ -21,10 +21,11 @@ class _ShopScreenState extends State<ShopScreen> {
   bool _loading = true;
   bool _busy = false;
 
-  static const Color background = Color(0xFF171918);
-  static const Color surface = Color(0xFF252824);
-  static const Color accent = Color(0xFFC5AA75);
-  static const Color cream = Color(0xFFF2EBDD);
+  static const Color background = Color(0xFF171D20);
+  static const Color surface = Color(0xFF263438);
+  static const Color accent = Color(0xFF55D6BE);
+  static const Color orange = Color(0xFFFFB45C);
+  static const Color cream = Color(0xFFE8E9DF);
 
   @override
   void initState() {
@@ -236,7 +237,7 @@ class _ShopScreenState extends State<ShopScreen> {
           Text(
             'ظاهر توپت رو انتخاب کن و سبک خودت رو بساز.',
             style: TextStyle(
-              color: cream.withValues(alpha: 0.55),
+              color: cream.withValues(alpha: 0.65),
               fontSize: 12,
             ),
           ),
@@ -258,13 +259,13 @@ class _ShopScreenState extends State<ShopScreen> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xFF39372D),
-            Color(0xFF282820),
-            Color(0xFF22251F),
+            Color(0xFF28564F),
+            Color(0xFF263F3D),
+            Color(0xFF222F32),
           ],
         ),
         border: Border.all(
-          color: accent.withValues(alpha: 0.35),
+          color: accent.withValues(alpha: 0.4),
         ),
       ),
       child: Row(
@@ -340,12 +341,12 @@ class _ShopScreenState extends State<ShopScreen> {
         border: Border.all(
           color: selected
               ? accent.withValues(alpha: 0.9)
-              : Colors.white.withValues(alpha: 0.07),
+              : Colors.white.withValues(alpha: 0.09),
           width: selected ? 1.7 : 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.18),
+            color: Colors.black.withValues(alpha: 0.2),
             blurRadius: 12,
             offset: const Offset(0, 5),
           ),
@@ -435,7 +436,7 @@ class _ShopScreenState extends State<ShopScreen> {
           Text(
             owned ? 'در کلکسیون تو' : '${skin.price} سکه',
             style: TextStyle(
-              color: owned ? Colors.white54 : accent,
+              color: owned ? Colors.white54 : orange,
               fontSize: 11,
               fontWeight: FontWeight.w600,
             ),
