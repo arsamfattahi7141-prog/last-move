@@ -6,6 +6,19 @@ import 'package:flame/game.dart';
 
 class GameEnvironment extends Component
     with HasGameReference<FlameGame> {
+  double _scrollOffset = 0;
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+
+    _scrollOffset += dt * 150;
+
+    if (_scrollOffset >= 100) {
+      _scrollOffset -= 100;
+    }
+  }
+
   @override
   void render(ui.Canvas canvas) {
     super.render(canvas);
@@ -31,7 +44,7 @@ class GameEnvironment extends Component
       backgroundPaint,
     );
 
-    // نور مرکزی محیط
+    // نور مرکزی
     final lightPaint = ui.Paint()
       ..shader = ui.Gradient.radial(
         ui.Offset(width / 2, height * 0.42),
@@ -47,7 +60,7 @@ class GameEnvironment extends Component
       lightPaint,
     );
 
-    // سطح مسیر اصلی
+    // سطح مسیر
     final roadPaint = ui.Paint()
       ..shader = ui.Gradient.linear(
         ui.Offset(width * 0.12, 0),
@@ -69,7 +82,7 @@ class GameEnvironment extends Component
       roadPaint,
     );
 
-    // سایه‌های کناری مسیر
+    // سایه کناره‌های مسیر
     final shadowPaint = ui.Paint()
       ..color = const ui.Color(0x66000000);
 
@@ -93,7 +106,7 @@ class GameEnvironment extends Component
       shadowPaint,
     );
 
-    // خطوط فلزی کناره‌ها
+    // خطوط فلزی کناری
     final railPaint = ui.Paint()
       ..color = const ui.Color(0xFF85877F)
       ..strokeWidth = 2;
@@ -110,13 +123,16 @@ class GameEnvironment extends Component
       railPaint,
     );
 
-    // خطوط ظریف کف مسیر
+    // خطوط متحرک کف مسیر
     final floorPaint = ui.Paint()
-      ..color = const ui.Color(0x187F9991)
+      ..color = const ui.Color(0x287F9991)
       ..strokeWidth = 1;
 
-    for (var i = 1; i < 12; i++) {
-      final y = height * i / 12;
+    const spacing = 100.0;
+    final visibleLines = (height / spacing).ceil() + 2;
+
+    for (var i = 0; i < visibleLines; i++) {
+      final y = (i * spacing + _scrollOffset) % (height + spacing);
 
       canvas.drawLine(
         ui.Offset(width * 0.11, y),
@@ -125,9 +141,33 @@ class GameEnvironment extends Component
       );
     }
 
-    // نور گرم در مرکز مسیر
+    // نشانه‌های متحرک مرکزی مسیر
+    final centerPaint = ui.Paint()
+      ..color = const ui.Color(0x6655D6BE);
+
+    const dashSpacing = 120.0;
+    const dashHeight = 32.0;
+    final dashCount = (height / dashSpacing).ceil() + 2;
+
+    for (var i = 0; i < dashCount; i++) {
+      final y = (i * dashSpacing + _scrollOffset * 1.3) %
+          (height + dashSpacing);
+
+      final rect = ui.RRect.fromRectAndRadius(
+        ui.Rect.fromCenter(
+          center: ui.Offset(width / 2, y),
+          width: 3,
+          height: dashHeight,
+        ),
+        const ui.Radius.circular(2),
+      );
+
+      canvas.drawRRect(rect, centerPaint);
+    }
+
+    // نور گرم محیط
     final centerLight = ui.Paint()
-      ..color = const ui.Color(0x18C5AA75)
+      ..color = const ui.Color(0x1855D6BE)
       ..maskFilter = const ui.MaskFilter.blur(
         ui.BlurStyle.normal,
         24,
@@ -139,7 +179,7 @@ class GameEnvironment extends Component
       centerLight,
     );
 
-    // حاشیه تاریک برای عمق بیشتر
+    // حاشیه تاریک
     final vignettePaint = ui.Paint()
       ..shader = ui.Gradient.radial(
         ui.Offset(width / 2, height / 2),
