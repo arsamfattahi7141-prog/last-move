@@ -2,8 +2,8 @@
 import 'dart:math';
 import 'dart:ui';
 
-import 'package:flame/components.dart';
 import 'package:flame/collisions.dart';
+import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 
 class Obstacle extends RectangleComponent
@@ -19,6 +19,7 @@ class Obstacle extends RectangleComponent
   late final RectangleComponent _leftSupport;
   late final RectangleComponent _rightSupport;
   late final RectangleComponent _highlight;
+  late final RectangleComponent _lowerEdge;
 
   Obstacle({
     required Vector2 position,
@@ -28,7 +29,7 @@ class Obstacle extends RectangleComponent
           position: position,
           size: obstacleSize,
           anchor: Anchor.center,
-          paint: Paint()..color = const Color(0xFFC5AA75),
+          paint: Paint()..color = const Color(0xFF35464A),
         );
 
   void setSpeed(double value) {
@@ -40,44 +41,56 @@ class Obstacle extends RectangleComponent
     await super.onLoad();
 
     _leftSupport = RectangleComponent(
-      position: Vector2(size.x * 0.12, size.y / 2),
-      size: Vector2(size.x * 0.08, size.y * 1.45),
+      position: Vector2(size.x * 0.09, size.y / 2),
+      size: Vector2(size.x * 0.09, size.y * 1.35),
       anchor: Anchor.center,
-      paint: Paint()..color = const Color(0xFF393A38),
+      paint: Paint()..color = const Color(0xFFFFB45C),
     );
 
     _rightSupport = RectangleComponent(
-      position: Vector2(size.x * 0.88, size.y / 2),
-      size: Vector2(size.x * 0.08, size.y * 1.45),
+      position: Vector2(size.x * 0.91, size.y / 2),
+      size: Vector2(size.x * 0.09, size.y * 1.35),
       anchor: Anchor.center,
-      paint: Paint()..color = const Color(0xFF393A38),
+      paint: Paint()..color = const Color(0xFFFFB45C),
     );
 
     _highlight = RectangleComponent(
-      position: Vector2(size.x / 2, size.y * 0.18),
-      size: Vector2(size.x * 0.88, 2),
+      position: Vector2(size.x / 2, size.y * 0.22),
+      size: Vector2(size.x * 0.72, 2.5),
       anchor: Anchor.center,
-      paint: Paint()..color = const Color(0xFFFFE0A0),
+      paint: Paint()..color = const Color(0xFF55D6BE),
+    );
+
+    _lowerEdge = RectangleComponent(
+      position: Vector2(size.x / 2, size.y * 0.82),
+      size: Vector2(size.x * 0.82, 1.5),
+      anchor: Anchor.center,
+      paint: Paint()..color = const Color(0xFF718589),
     );
 
     add(_leftSupport);
     add(_rightSupport);
     add(_highlight);
+    add(_lowerEdge);
     add(RectangleHitbox());
   }
 
   void _updateVisuals() {
     _leftSupport
-      ..position = Vector2(size.x * 0.12, size.y / 2)
-      ..size = Vector2(size.x * 0.08, size.y * 1.45);
+      ..position = Vector2(size.x * 0.09, size.y / 2)
+      ..size = Vector2(size.x * 0.09, size.y * 1.35);
 
     _rightSupport
-      ..position = Vector2(size.x * 0.88, size.y / 2)
-      ..size = Vector2(size.x * 0.08, size.y * 1.45);
+      ..position = Vector2(size.x * 0.91, size.y / 2)
+      ..size = Vector2(size.x * 0.09, size.y * 1.35);
 
     _highlight
-      ..position = Vector2(size.x / 2, size.y * 0.18)
-      ..size = Vector2(size.x * 0.88, 2);
+      ..position = Vector2(size.x / 2, size.y * 0.22)
+      ..size = Vector2(size.x * 0.72, 2.5);
+
+    _lowerEdge
+      ..position = Vector2(size.x / 2, size.y * 0.82)
+      ..size = Vector2(size.x * 0.82, 1.5);
   }
 
   Vector2 _getNextObstacleSize() {
