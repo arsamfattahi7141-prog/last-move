@@ -12,19 +12,32 @@ class Ball extends CircleComponent with CollisionCallbacks {
   Ball({
     required Vector2 position,
     required this.onHit,
-    Color ballColor = const Color(0xFFF0E8D8),
+    Color ballColor = const Color(0xFF55D6BE),
   }) : super(
           radius: 14,
           position: position,
           anchor: Anchor.center,
           paint: Paint()
-            ..color = ballColor
-            ..style = PaintingStyle.fill,
+            ..shader = Gradient.radial(
+              const Offset(-5, -6),
+              24,
+              [
+                const Color(0xFFFFFFFF),
+                ballColor,
+                Color.lerp(
+                  ballColor,
+                  const Color(0xFF102A28),
+                  0.38,
+                )!,
+              ],
+              const [0.0, 0.48, 1.0],
+            ),
         );
 
   @override
   Future<void> onLoad() async {
     await super.onLoad();
+
     add(CircleHitbox());
   }
 
