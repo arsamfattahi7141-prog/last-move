@@ -17,10 +17,11 @@ class _RecordsScreenState extends State<RecordsScreen> {
 
   late Future<GameSaveData> _recordsFuture;
 
-  static const Color background = Color(0xFF171918);
-  static const Color surface = Color(0xFF252824);
-  static const Color accent = Color(0xFFC5AA75);
-  static const Color cream = Color(0xFFF2EBDD);
+  static const Color background = Color(0xFF171D20);
+  static const Color surface = Color(0xFF263438);
+  static const Color accent = Color(0xFF55D6BE);
+  static const Color orange = Color(0xFFFFB45C);
+  static const Color cream = Color(0xFFE8E9DF);
 
   @override
   void initState() {
@@ -181,9 +182,9 @@ class _RecordsScreenState extends State<RecordsScreen> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xFF45402F),
-            Color(0xFF302D24),
-            Color(0xFF22251F),
+            Color(0xFF28534F),
+            Color(0xFF263F40),
+            Color(0xFF263438),
           ],
         ),
         border: Border.all(
@@ -201,7 +202,7 @@ class _RecordsScreenState extends State<RecordsScreen> {
         children: [
           const Icon(
             Icons.emoji_events_rounded,
-            color: accent,
+            color: orange,
             size: 43,
           ),
           const SizedBox(height: 13),
