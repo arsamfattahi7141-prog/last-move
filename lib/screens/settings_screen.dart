@@ -1,3 +1,4 @@
+
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 
@@ -15,10 +16,11 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   final SaveService _saveService = SaveService();
 
-  static const Color background = Color(0xFF171918);
-  static const Color panel = Color(0xFF252824);
-  static const Color accent = Color(0xFFC5AA75);
-  static const Color cream = Color(0xFFF2EBDD);
+  static const Color background = Color(0xFF171D20);
+  static const Color panel = Color(0xFF263438);
+  static const Color accent = Color(0xFF55D6BE);
+  static const Color orange = Color(0xFFFFB45C);
+  static const Color cream = Color(0xFFE8E9DF);
 
   GameSaveData _data = const GameSaveData();
   bool _isLoading = true;
@@ -179,7 +181,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _sectionTitle('کنترل بازی', Icons.gamepad_rounded),
                 const SizedBox(height: 14),
                 _buildSensitivityCard(),
-
                 if (kDebugMode) ...[
                   const SizedBox(height: 28),
                   _sectionTitle(
@@ -189,7 +190,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const SizedBox(height: 14),
                   _buildAdManagementTile(),
                 ],
-
                 const SizedBox(height: 24),
                 _buildSaveStatus(),
                 const SizedBox(height: 30),
@@ -203,7 +203,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: panel,
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFF28534F),
+            panel,
+          ],
+        ),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
           color: accent.withValues(alpha: 0.35),
@@ -263,7 +270,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         Text(
           title,
           style: const TextStyle(
-            color: accent,
+            color: cream,
             fontSize: 17,
             fontWeight: FontWeight.bold,
           ),
@@ -288,7 +295,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         color: panel,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.05),
+          color: Colors.white.withValues(alpha: 0.06),
         ),
       ),
       child: SwitchListTile(
@@ -421,7 +428,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               Text(
                 'زیاد',
                 style: TextStyle(
-                  color: Colors.white54,
+                  color: orange,
                   fontSize: 11,
                 ),
               ),
@@ -453,12 +460,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 width: 45,
                 height: 45,
                 decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.13),
+                  color: orange.withValues(alpha: 0.13),
                   borderRadius: BorderRadius.circular(13),
                 ),
                 child: const Icon(
                   Icons.campaign_rounded,
-                  color: accent,
+                  color: orange,
                   size: 25,
                 ),
               ),
@@ -522,7 +529,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             )
           else
             const Icon(
-              Icons.cloud_done_rounded,
+              Icons.save_rounded,
               color: accent,
               size: 18,
             ),
