@@ -1,3 +1,4 @@
+
 name: Build Last Move APK
 
 on:
@@ -21,7 +22,11 @@ jobs:
           cache: true
 
       - name: Generate Android project
-        run: flutter create --platforms=android --project-name last_move .
+        run: |
+          flutter create \
+            --platforms=android \
+            --org com.avajlab \
+            --project-name last_move .
 
       - name: Set Android app display name
         run: |
@@ -30,23 +35,136 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Prepare release signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+
+          test -n "$KEYSTORE_BASE64"
+          test -n "$KEYSTORE_PASSWORD"
+          test -n "$KEY_ALIAS"
+          test -n "$KEY_PASSWORD"
+
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > android/app/last-move-release.jks
+
+          cat > android/key.properties <<EOF
+          storePassword=$KEYSTORE_PASSWORD
+          keyPassword=$KEY_PASSWORD
+          keyAlias=$KEY_ALIAS
+          storeFile=app/last-move-release.jks
+          EOF
+
+      - name: Configure Gradle release signing
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          path = Path("android/app/build.gradle.kts")
+          if not path.exists():
+              raise SystemExit("Expected build.gradle.kts was not generated.")
+
+          source = path.read_text()
+
+          if 'namespace = "com.avajlab.last_move"' not in source:
+              source = re.sub(
+                  r'namespace\s*=\s*"[^"]+"',
+                  'namespace = "com.avajlab.last_move"',
+                  source,
+                  count=1
+              )
+
+          if 'applicationId = "com.avajlab.last_move"' not in source:
+              source = re.sub(
+                  r'applicationId\s*=\s*"[^"]+"',
+                  'applicationId = "com.avajlab.last_move"',
+                  source,
+                  count=1
+              )
+
+          if 'val keystoreProperties = Properties()' not in source:
+              imports = (
+                  'import java.util.Properties\n'
+                  'import java.io.FileInputStream\n\n'
+                  'val keystoreProperties = Properties()\n'
+                  'val keystorePropertiesFile = rootProject.file("key.properties")\n'
+                  'keystoreProperties.load(FileInputStream(keystorePropertiesFile))\n\n'
+              )
+              source = imports + source
+
+          signing = '''
+              signingConfigs {
+                  create("release") {
+                      keyAlias = keystoreProperties["keyAlias"] as String
+                      keyPassword = keystoreProperties["keyPassword"] as String
+                      storeFile = file(keystoreProperties["storeFile"] as String)
+                      storePassword = keystoreProperties["storePassword"] as String
+                  }
+              }
+
+          '''
+
+          if 'create("release")' not in source:
+              source = re.sub(
+                  r'(\n\s*buildTypes\s*\{)',
+                  '\n' + signing + r'\1',
+                  source,
+                  count=1
+              )
+
+          source = source.replace(
+              'signingConfig = signingConfigs.getByName("debug")',
+              'signingConfig = signingConfigs.getByName("release")'
+          )
+
+          if 'signingConfig = signingConfigs.getByName("release")' not in source:
+              source = re.sub(
+                  r'(release\s*\{)',
+                  r'\1\n            signingConfig = signingConfigs.getByName("release")',
+                  source,
+                  count=1
+              )
+
+          if 'namespace = "com.avajlab.last_move"' not in source:
+              raise SystemExit("Could not set Android namespace.")
+          if 'applicationId = "com.avajlab.last_move"' not in source:
+              raise SystemExit("Could not set Android application ID.")
+          if 'create("release")' not in source:
+              raise SystemExit("Could not configure release signing.")
+
+          path.write_text(source)
+          PY
+
       - name: Analyze
         run: flutter analyze
 
       - name: Run tests
         run: flutter test
 
-      - name: Build APK
-        run: flutter build apk --debug
+      - name: Build signed release APK
+        run: flutter build apk --release
+
+      - name: Verify APK signature
+        run: |
+          set -euo pipefail
+          APK="build/app/outputs/flutter-apk/app-release.apk"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)"
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
 
       - name: Rename APK
         run: |
-          cp build/app/outputs/flutter-apk/app-debug.apk build/app/outputs/flutter-apk/last-move.apk
+          cp build/app/outputs/flutter-apk/app-release.apk \
+             build/app/outputs/flutter-apk/last-move.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Last-Move-APK
+          name: Last-Move-Release-APK
           path: build/app/outputs/flutter-apk/last-move.apk
           if-no-files-found: error
           retention-days: 7
