@@ -13,10 +13,11 @@ class AdManagementScreen extends StatefulWidget {
 }
 
 class _AdManagementScreenState extends State<AdManagementScreen> {
-  static const Color background = Color(0xFF171918);
-  static const Color panel = Color(0xFF252824);
-  static const Color accent = Color(0xFFC5AA75);
-  static const Color cream = Color(0xFFF2EBDD);
+  static const Color background = Color(0xFF171D20);
+  static const Color panel = Color(0xFF263438);
+  static const Color accent = Color(0xFF55D6BE);
+  static const Color orange = Color(0xFFFFB45C);
+  static const Color cream = Color(0xFFE8E9DF);
 
   final AdConfigStore _store = AdConfigStore();
 
@@ -33,7 +34,6 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
   Future<void> _loadConfig() async {
     try {
       final config = await _store.load();
-
       if (!mounted) return;
 
       setState(() {
@@ -42,11 +42,7 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
       });
     } catch (_) {
       if (!mounted) return;
-
-      setState(() {
-        _loading = false;
-      });
-
+      setState(() => _loading = false);
       _showMessage('خطا در بارگذاری تنظیمات.');
     }
   }
@@ -87,21 +83,16 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
   }
 
   void _updateConfig(AdConfig config) {
-    setState(() {
-      _config = config;
-    });
+    setState(() => _config = config);
   }
 
   Future<void> _saveConfig() async {
     if (_saving) return;
 
-    setState(() {
-      _saving = true;
-    });
+    setState(() => _saving = true);
 
     try {
       final success = await _store.save(_config);
-
       if (!mounted) return;
 
       _showMessage(
@@ -110,15 +101,9 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
             : 'ذخیره تنظیمات ناموفق بود.',
       );
     } catch (_) {
-      if (mounted) {
-        _showMessage('خطا در ذخیره تنظیمات.');
-      }
+      if (mounted) _showMessage('خطا در ذخیره تنظیمات.');
     } finally {
-      if (mounted) {
-        setState(() {
-          _saving = false;
-        });
-      }
+      if (mounted) setState(() => _saving = false);
     }
   }
 
@@ -149,7 +134,7 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
             onPressed: () => Navigator.pop(context, true),
             child: const Text(
               'بازنشانی',
-              style: TextStyle(color: accent),
+              style: TextStyle(color: orange),
             ),
           ),
         ],
@@ -160,21 +145,16 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
 
     try {
       final success = await _store.reset();
-
       if (!mounted) return;
 
       if (success) {
-        setState(() {
-          _config = const AdConfig();
-        });
+        setState(() => _config = const AdConfig());
         _showMessage('تنظیمات به حالت پیش‌فرض برگشت.');
       } else {
         _showMessage('بازنشانی انجام نشد.');
       }
     } catch (_) {
-      if (mounted) {
-        _showMessage('خطا در بازنشانی تنظیمات.');
-      }
+      if (mounted) _showMessage('خطا در بازنشانی تنظیمات.');
     }
   }
 
@@ -196,6 +176,7 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
         backgroundColor: background,
         foregroundColor: cream,
         elevation: 0,
+        centerTitle: true,
         title: const Text(
           'مدیریت تبلیغات',
           style: TextStyle(fontWeight: FontWeight.w800),
@@ -213,14 +194,13 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
                 _sectionTitle('وضعیت تبلیغات'),
                 _switchTile(
                   title: 'فعال‌سازی کلی تبلیغات',
-                  subtitle:
-                      'کل سیستم تبلیغات را روشن یا خاموش می‌کند.',
+                  subtitle: 'روشن یا خاموش کردن سیستم تبلیغات.',
                   value: _config.adsEnabled,
                   onChanged: (value) => _updateConfig(
                     _copyConfig(adsEnabled: value),
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 18),
                 _sectionTitle('نوع تبلیغات'),
                 _switchTile(
                   title: 'تبلیغات بنری',
@@ -272,19 +252,16 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
                     _copyConfig(showBannerInRecords: value),
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 18),
                 _sectionTitle('زمان‌بندی تبلیغات'),
                 _sliderCard(
                   title: 'فاصله تبلیغ تمام‌صفحه',
-                  description:
-                      'بعد از چند بازی یک تبلیغ نمایش داده شود؟',
-                  value:
-                      _config.interstitialEveryNGames.toDouble(),
+                  description: 'بعد از چند بازی تبلیغ نمایش داده شود؟',
+                  value: _config.interstitialEveryNGames.toDouble(),
                   min: 1,
                   max: 20,
                   divisions: 19,
-                  valueLabel:
-                      '${_config.interstitialEveryNGames} بازی',
+                  valueLabel: '${_config.interstitialEveryNGames} بازی',
                   onChanged: (value) => _updateConfig(
                     _copyConfig(
                       interstitialEveryNGames: value.round(),
@@ -294,10 +271,9 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
                 const SizedBox(height: 12),
                 _sliderCard(
                   title: 'فاصله زمانی تبلیغ',
-                  description:
-                      'حداقل زمان بین دو تبلیغ تمام‌صفحه.',
-                  value: _config.interstitialCooldownSeconds
-                      .toDouble(),
+                  description: 'حداقل زمان بین دو تبلیغ تمام‌صفحه.',
+                  value:
+                      _config.interstitialCooldownSeconds.toDouble(),
                   min: 30,
                   max: 600,
                   divisions: 19,
@@ -312,8 +288,7 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
                 const SizedBox(height: 12),
                 _sliderCard(
                   title: 'جایزه تماشای تبلیغ',
-                  description:
-                      'تعداد سکه‌ای که بازیکن دریافت می‌کند.',
+                  description: 'تعداد سکه‌ای که بازیکن دریافت می‌کند.',
                   value: _config.rewardedCoins.toDouble(),
                   min: 10,
                   max: 500,
@@ -333,8 +308,7 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
                   style: OutlinedButton.styleFrom(
                     foregroundColor: cream,
                     side: const BorderSide(color: Colors.white24),
-                    padding:
-                        const EdgeInsets.symmetric(vertical: 14),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
                 ),
                 const SizedBox(height: 18),
@@ -350,9 +324,11 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
           colors: [
-            Color(0xFF39372D),
-            Color(0xFF252824),
+            Color(0xFF28534F),
+            panel,
           ],
         ),
         border: Border.all(
@@ -361,11 +337,7 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
       ),
       child: const Row(
         children: [
-          Icon(
-            Icons.campaign_rounded,
-            color: accent,
-            size: 38,
-          ),
+          Icon(Icons.campaign_rounded, color: accent, size: 38),
           SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -387,6 +359,14 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
                     color: cream,
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
+                  ),
+                ),
+                SizedBox(height: 5),
+                Text(
+                  'مدیریت محل و زمان نمایش تبلیغات',
+                  style: TextStyle(
+                    color: Colors.white60,
+                    fontSize: 11,
                   ),
                 ),
               ],
@@ -420,43 +400,41 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 9),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: Colors.white10),
-      ),
-      child: Material(
         color: panel,
         borderRadius: BorderRadius.circular(15),
-        clipBehavior: Clip.antiAlias,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 13,
-            vertical: 5,
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.07),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: 13,
+          vertical: 5,
+        ),
+        child: SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          activeThumbColor: accent,
+          activeTrackColor: accent.withValues(alpha: 0.35),
+          title: Text(
+            title,
+            style: const TextStyle(
+              color: cream,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
           ),
-          child: SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            activeThumbColor: accent,
-            activeTrackColor: accent.withValues(alpha: 0.35),
-            title: Text(
-              title,
+          subtitle: Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              subtitle,
               style: const TextStyle(
-                color: cream,
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
+                color: Colors.white54,
+                fontSize: 10,
               ),
             ),
-            subtitle: Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                subtitle,
-                style: const TextStyle(
-                  color: Colors.white54,
-                  fontSize: 10,
-                ),
-              ),
-            ),
-            value: value,
-            onChanged: _saving ? null : onChanged,
           ),
+          value: value,
+          onChanged: _saving ? null : onChanged,
         ),
       ),
     );
@@ -477,7 +455,9 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
       decoration: BoxDecoration(
         color: panel,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white10),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.07),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -497,7 +477,7 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
               Text(
                 valueLabel,
                 style: const TextStyle(
-                  color: accent,
+                  color: orange,
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
                 ),
@@ -566,10 +546,10 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF302D24),
+        color: const Color(0xFF263438),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: accent.withValues(alpha: 0.2),
+          color: orange.withValues(alpha: 0.25),
         ),
       ),
       child: const Row(
@@ -577,15 +557,15 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
         children: [
           Icon(
             Icons.info_outline_rounded,
-            color: accent,
+            color: orange,
             size: 19,
           ),
           SizedBox(width: 10),
           Expanded(
             child: Text(
-              'این پنل فعلاً آزمایشی و محلی است. برای کنترل تبلیغات '
-              'در دستگاه همه بازیکنان و نمایش تبلیغ واقعی، بعداً باید '
-              'سرویس آنلاین و ارائه‌دهنده تبلیغات متصل شوند.',
+              'این بخش فعلاً تنظیمات تبلیغات را فقط روی همین دستگاه '
+              'ذخیره می‌کند. انتشار تبلیغات برای همه بازیکنان در '
+              'مرحله اتصال سرویس آنلاین اضافه خواهد شد.',
               style: TextStyle(
                 color: Colors.white70,
                 fontSize: 11,
@@ -598,3 +578,4 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
     );
   }
 }
+
