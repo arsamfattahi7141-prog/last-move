@@ -37,6 +37,7 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
 
   double _difficultyTimer = 0;
   double _currentSpeed = 280;
+  double _previewTime = 0;
 
   int _currentStage = 1;
 
@@ -270,6 +271,18 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
   @override
   void update(double dt) {
     super.update(dt);
+
+    if (previewMode) {
+      _previewTime += dt;
+
+      final ball = _ball;
+      if (ball != null) {
+        ball.position.y =
+            (size.y * 0.80) + sin(_previewTime * 2.2) * 6;
+      }
+
+      return;
+    }
 
     if (!session.isPlaying) return;
 
