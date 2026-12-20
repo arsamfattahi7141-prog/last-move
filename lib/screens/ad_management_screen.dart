@@ -115,17 +115,19 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
         return;
       }
 
+      // کنترلر قبلی را قبل از تغییر فایل نگه می‌داریم
+      // تا بتوانیم آن را به‌درستی آزاد کنیم.
+      final oldController = _videoController;
+      _videoController = null;
+
       setState(() {
         _media = asset;
-        _videoController = null;
       });
+
+      await oldController?.dispose();
 
       if (asset.isVideo) {
         await _initializeVideo(asset);
-      } else {
-        final oldController = _videoController;
-        _videoController = null;
-        await oldController?.dispose();
       }
 
       if (mounted) {
@@ -519,7 +521,8 @@ class _AdManagementScreenState extends State<AdManagementScreen> {
                     ? Image.file(
                         File(_media!.path),
                         fit: BoxFit.contain,
-                        errorBuilder: (_, _, _) => const Center(
+                        errorBuilder: (context, error, stackTrace) =>
+                            const Center(
                           child: Icon(
                             Icons.broken_image_rounded,
                             color: orange,
