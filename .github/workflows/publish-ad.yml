@@ -1,0 +1,153 @@
+
+name: Publish Advertisement
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: "Publish or remove an advertisement"
+        required: true
+        type: choice
+        options:
+          - publish
+          - remove
+      ad_id:
+        description: "Unique ID, e.g. summer_banner"
+        required: true
+        type: string
+      media_type:
+        description: "Image or video"
+        required: false
+        type: choice
+        options:
+          - image
+          - video
+      file_name:
+        description: "Exact filename inside ads/media/"
+        required: false
+        type: string
+      placements:
+        description: "Comma-separated: menu,shop,records,game_over"
+        required: false
+        type: string
+        default: "menu"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Update advertisement manifest
+        env:
+          OPERATION: ${{ inputs.operation }}
+          AD_ID: ${{ inputs.ad_id }}
+          MEDIA_TYPE: ${{ inputs.media_type }}
+          FILE_NAME: ${{ inputs.file_name }}
+          PLACEMENTS: ${{ inputs.placements }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          manifest_path = Path("ads/manifest.json")
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+          if manifest.get("schemaVersion") != 1 or not isinstance(manifest.get("ads"), list):
+              raise SystemExit("Invalid manifest format.")
+
+          operation = os.environ["OPERATION"].strip()
+          ad_id = os.environ["AD_ID"].strip()
+
+          if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", ad_id):
+              raise SystemExit("Invalid advertisement ID.")
+
+          ads = manifest["ads"]
+
+          if operation == "remove":
+              remaining = [ad for ad in ads if ad.get("id") != ad_id]
+              if len(remaining) == len(ads):
+                  raise SystemExit("Advertisement ID not found.")
+              manifest["ads"] = remaining
+
+          elif operation == "publish":
+              media_type = os.environ["MEDIA_TYPE"].strip()
+              file_name = os.environ["FILE_NAME"].strip()
+
+              if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}", file_name):
+                  raise SystemExit("Invalid filename.")
+
+              image_extensions = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
+              video_extensions = {".mp4", ".mov", ".m4v", ".webm", ".3gp"}
+              extension = Path(file_name).suffix.lower()
+
+              if media_type == "image" and extension not in image_extensions:
+                  raise SystemExit("Unsupported image extension.")
+              if media_type == "video" and extension not in video_extensions:
+                  raise SystemExit("Unsupported video extension.")
+              if media_type not in {"image", "video"}:
+                  raise SystemExit("Invalid media type.")
+
+              media_path = Path("ads/media") / file_name
+              if not media_path.is_file():
+                  raise SystemExit(f"Media file not found: {media_path}")
+
+              allowed = {"menu", "shop", "records", "game_over"}
+              requested = [
+                  item.strip()
+                  for item in os.environ.get("PLACEMENTS", "").split(",")
+                  if item.strip()
+              ]
+              placements = list(dict.fromkeys(requested))
+
+              if not placements or any(item not in allowed for item in placements):
+                  raise SystemExit("Invalid placements.")
+
+              ad = {
+                  "id": ad_id,
+                  "enabled": True,
+                  "type": media_type,
+                  "fileName": file_name,
+                  "url": f"https://raw.githubusercontent.com/arsamfattahi7141-prog/last-move/main/ads/media/{file_name}",
+                  "placements": placements
+              }
+
+              manifest["ads"] = [
+                  item for item in ads if item.get("id") != ad_id
+              ]
+              manifest["ads"].append(ad)
+
+          else:
+              raise SystemExit("Unknown operation.")
+
+          manifest["revision"] = int(manifest.get("revision", 0)) + 1
+          manifest["updatedAt"] = (
+              datetime.now(timezone.utc)
+              .isoformat(timespec="seconds")
+              .replace("+00:00", "Z")
+          )
+
+          manifest_path.write_text(
+              json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8"
+          )
+          print(f"Manifest updated. Revision: {manifest['revision']}")
+
+          PY
+
+      - name: Commit and publish manifest
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ads/manifest.json
+          git commit -m "Publish advertisement manifest"
+          git push origin HEAD:main
