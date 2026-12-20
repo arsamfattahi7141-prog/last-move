@@ -169,6 +169,8 @@ class ShopService {
       unlockedSkins: unlockedSkins ?? data.unlockedSkins,
       ownedSkins: ownedSkins ?? data.ownedSkins,
       selectedSkinId: selectedSkinId ?? data.selectedSkinId,
+      ownedTrails: data.ownedTrails,
+      selectedTrailId: data.selectedTrailId,
       completedMissions: data.completedMissions,
       dailyMissionProgress: data.dailyMissionProgress,
       dailyMissionDate: data.dailyMissionDate,
