@@ -12,6 +12,10 @@ class GameSaveData {
   final List<String> ownedSkins;
   final String selectedSkinId;
 
+  // افکت‌های پشت توپ
+  final List<String> ownedTrails;
+  final String selectedTrailId;
+
   // مأموریت‌های روزانه
   final int completedMissions;
   final Map<String, int> dailyMissionProgress;
@@ -23,13 +27,15 @@ class GameSaveData {
   final double controlSensitivity;
 
   const GameSaveData({
-    this.schemaVersion = 2,
+    this.schemaVersion = 3,
     this.highScore = 0,
     this.totalCoins = 0,
     this.gamesPlayed = 0,
     this.unlockedSkins = 0,
     this.ownedSkins = const ['classic'],
     this.selectedSkinId = 'classic',
+    this.ownedTrails = const ['none'],
+    this.selectedTrailId = 'none',
     this.completedMissions = 0,
     this.dailyMissionProgress = const {},
     this.dailyMissionDate = '',
@@ -47,6 +53,8 @@ class GameSaveData {
       'unlockedSkins': unlockedSkins,
       'ownedSkins': ownedSkins,
       'selectedSkinId': selectedSkinId,
+      'ownedTrails': ownedTrails,
+      'selectedTrailId': selectedTrailId,
       'completedMissions': completedMissions,
       'dailyMissionProgress': dailyMissionProgress,
       'dailyMissionDate': dailyMissionDate,
@@ -58,11 +66,16 @@ class GameSaveData {
 
   factory GameSaveData.fromJson(Map<String, dynamic> json) {
     final rawSkins = json['ownedSkins'];
+    final rawTrails = json['ownedTrails'];
     final rawProgress = json['dailyMissionProgress'];
 
     final skins = rawSkins is List
         ? rawSkins.whereType<String>().toList()
         : <String>['classic'];
+
+    final trails = rawTrails is List
+        ? rawTrails.whereType<String>().toList()
+        : <String>['none'];
 
     final progress = <String, int>{};
 
@@ -76,7 +89,7 @@ class GameSaveData {
     }
 
     return GameSaveData(
-      schemaVersion: _readInt(json['schemaVersion'], 2),
+      schemaVersion: _readInt(json['schemaVersion'], 3),
       highScore: _readInt(json['highScore'], 0),
       totalCoins: _readInt(json['totalCoins'], 0),
       gamesPlayed: _readInt(json['gamesPlayed'], 0),
@@ -85,6 +98,10 @@ class GameSaveData {
       selectedSkinId: json['selectedSkinId'] is String
           ? json['selectedSkinId'] as String
           : 'classic',
+      ownedTrails: trails.isEmpty ? const ['none'] : trails,
+      selectedTrailId: json['selectedTrailId'] is String
+          ? json['selectedTrailId'] as String
+          : 'none',
       completedMissions: _readInt(
         json['completedMissions'],
         0,
