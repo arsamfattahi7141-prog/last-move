@@ -1,6 +1,17 @@
 {
   "schemaVersion": 1,
-  "revision": 1,
-  "updatedAt": "2026-12-20T00:00:00Z",
-  "ads": []
+  "revision": 2,
+  "updatedAt": "2026-12-20T16:52:49Z",
+  "ads": [
+    {
+      "id": "test_banner_01",
+      "enabled": true,
+      "type": "image",
+      "fileName": "20261219_205417.jpg",
+      "url": "https://raw.githubusercontent.com/arsamfattahi7141-prog/last-move/main/ads/media/20261219_205417.jpg",
+      "placements": [
+        "menu"
+      ]
+    }
+  ]
 }
