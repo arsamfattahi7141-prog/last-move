@@ -123,8 +123,9 @@ class _DistributedAdBannerState
             Image.file(
               File(ad.localPath),
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) =>
-                  const SizedBox.shrink(),
+              errorBuilder: (context, error, stackTrace) {
+                return const SizedBox.shrink();
+              },
             )
           else if (ad.isVideo)
             _buildVideo(),
