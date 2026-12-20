@@ -22,8 +22,7 @@ class DistributedAd {
   bool get isImage => type == 'image';
   bool get isVideo => type == 'video';
 
-  bool appearsIn(String placement) =>
-      placements.contains(placement);
+  bool appearsIn(String placement) => placements.contains(placement);
 }
 
 class AdDistributionService {
@@ -32,26 +31,35 @@ class AdDistributionService {
 
   static const String _cacheFolder = 'published_ads_cache';
   static const int _maxFileBytes = 50 * 1024 * 1024;
+  static const Duration _syncInterval = Duration(minutes: 3);
+
+  static Future<List<DistributedAd>>? _syncInProgress;
+  static List<DistributedAd>? _memoryAds;
+  static DateTime? _lastSuccessfulSync;
 
   final HttpClient _client = HttpClient()
     ..connectionTimeout = const Duration(seconds: 15);
 
   Future<List<DistributedAd>> loadCachedAds() async {
     final directory = await _cacheDirectory();
-    final manifestFile = File('${directory.path}/cache.json');
+    final cacheFile = File('${directory.path}/cache.json');
 
-    if (!await manifestFile.exists()) return [];
+    if (!await cacheFile.exists()) return [];
 
     try {
-      final decoded = jsonDecode(
-        await manifestFile.readAsString(),
-      );
+      final decoded = jsonDecode(await cacheFile.readAsString());
 
-      if (decoded is! List) return [];
+      final rawAds = decoded is List
+          ? decoded
+          : decoded is Map<String, dynamic>
+              ? decoded['ads']
+              : null;
+
+      if (rawAds is! List) return [];
 
       final ads = <DistributedAd>[];
 
-      for (final item in decoded) {
+      for (final item in rawAds) {
         if (item is! Map<String, dynamic>) continue;
 
         final id = item['id'];
@@ -62,7 +70,8 @@ class AdDistributionService {
         if (id is! String ||
             type is! String ||
             fileName is! String ||
-            placements is! List) {
+            placements is! List ||
+            !_isSafeFileName(fileName)) {
           continue;
         }
 
@@ -88,8 +97,48 @@ class AdDistributionService {
   }
 
   Future<List<DistributedAd>> sync() async {
+    final now = DateTime.now();
+    final lastSync = _lastSuccessfulSync;
+    final memoryAds = _memoryAds;
+
+    if (memoryAds != null &&
+        lastSync != null &&
+        now.difference(lastSync) < _syncInterval) {
+      return List<DistributedAd>.of(memoryAds);
+    }
+
+    final runningSync = _syncInProgress;
+
+    if (runningSync != null) {
+      return List<DistributedAd>.of(await runningSync);
+    }
+
+    final future = _performSync();
+    _syncInProgress = future;
+
+    try {
+      final ads = await future;
+
+      _memoryAds = List<DistributedAd>.unmodifiable(ads);
+      _lastSuccessfulSync = DateTime.now();
+
+      return List<DistributedAd>.of(ads);
+    } finally {
+      if (identical(_syncInProgress, future)) {
+        _syncInProgress = null;
+      }
+    }
+  }
+
+  Future<List<DistributedAd>> _performSync() async {
     final manifest = await _downloadManifest();
     final directory = await _cacheDirectory();
+
+    final revision = manifest['revision'];
+
+    if (revision is! int || revision < 0) {
+      throw const FormatException('Invalid manifest revision.');
+    }
 
     final rawAds = manifest['ads'];
 
@@ -126,34 +175,42 @@ class AdDistributionService {
       }
 
       if (type != 'image' && type != 'video') continue;
-
       if (!_isSafeFileName(fileName)) continue;
       if (!_isAllowedUrl(url)) continue;
 
       final cleanPlacements = placements
           .whereType<String>()
-          .where((value) => const {
-                'menu',
-                'shop',
-                'records',
-                'game_over',
-              }.contains(value))
+          .where(
+            (value) => const {
+              'menu',
+              'shop',
+              'records',
+              'game_over',
+            }.contains(value),
+          )
+          .toSet()
           .toList();
 
       if (cleanPlacements.isEmpty) continue;
 
-      final destination = File('${directory.path}/$fileName');
+      // A new manifest revision gets a new local filename.
+      // This prevents old media with the same original filename
+      // from being reused after an update.
+      final cachedFileName = 'r$revision-$fileName';
+      final destination = File(
+        '${directory.path}/$cachedFileName',
+      );
 
       if (!await destination.exists()) {
         await _downloadFile(url, destination);
       }
 
-      retainedFiles.add(fileName);
+      retainedFiles.add(cachedFileName);
 
       activeAds.add({
         'id': id,
         'type': type,
-        'fileName': fileName,
+        'fileName': cachedFileName,
         'placements': cleanPlacements,
       });
 
@@ -161,7 +218,7 @@ class AdDistributionService {
         DistributedAd(
           id: id,
           type: type,
-          fileName: fileName,
+          fileName: cachedFileName,
           localPath: destination.path,
           placements: cleanPlacements,
         ),
@@ -169,8 +226,16 @@ class AdDistributionService {
     }
 
     final cacheFile = File('${directory.path}/cache.json');
-    await cacheFile.writeAsString(jsonEncode(activeAds));
 
+    await cacheFile.writeAsString(
+      jsonEncode({
+        'revision': revision,
+        'ads': activeAds,
+      }),
+      flush: true,
+    );
+
+    // Remove files that are no longer referenced by the manifest.
     await for (final entity in directory.list()) {
       if (entity is File &&
           !retainedFiles.contains(entity.uri.pathSegments.last)) {
@@ -187,6 +252,8 @@ class AdDistributionService {
       const Duration(seconds: 15),
     );
 
+    request.followRedirects = false;
+
     final response = await request.close().timeout(
       const Duration(seconds: 20),
     );
@@ -199,7 +266,6 @@ class AdDistributionService {
     }
 
     final body = await response.transform(utf8.decoder).join();
-
     final decoded = jsonDecode(body);
 
     if (decoded is! Map<String, dynamic> ||
@@ -214,9 +280,17 @@ class AdDistributionService {
     String url,
     File destination,
   ) async {
-    final request = await _client.getUrl(Uri.parse(url)).timeout(
+    final uri = Uri.parse(url);
+
+    if (!_isAllowedUrl(url)) {
+      throw const FormatException('Untrusted ad URL.');
+    }
+
+    final request = await _client.getUrl(uri).timeout(
       const Duration(seconds: 15),
     );
+
+    request.followRedirects = false;
 
     final response = await request.close().timeout(
       const Duration(seconds: 30),
@@ -234,20 +308,37 @@ class AdDistributionService {
       throw const FormatException('Ad file is too large.');
     }
 
-    final bytes = await response.fold<List<int>>(
-      <int>[],
-      (previous, chunk) {
-        previous.addAll(chunk);
+    final temporaryFile = File('${destination.path}.part');
 
-        if (previous.length > _maxFileBytes) {
+    try {
+      final sink = temporaryFile.openWrite();
+      var totalBytes = 0;
+
+      await for (final chunk in response) {
+        totalBytes += chunk.length;
+
+        if (totalBytes > _maxFileBytes) {
+          await sink.close();
           throw const FormatException('Ad file is too large.');
         }
 
-        return previous;
-      },
-    );
+        sink.add(chunk);
+      }
 
-    await destination.writeAsBytes(bytes, flush: true);
+      await sink.flush();
+      await sink.close();
+
+      if (await destination.exists()) {
+        await destination.delete();
+      }
+
+      await temporaryFile.rename(destination.path);
+    } catch (_) {
+      if (await temporaryFile.exists()) {
+        await temporaryFile.delete();
+      }
+      rethrow;
+    }
   }
 
   bool _isSafeFileName(String name) {
@@ -264,11 +355,15 @@ class AdDistributionService {
 
     return uri != null &&
         uri.scheme == 'https' &&
-        uri.host == 'raw.githubusercontent.com';
+        uri.host == 'raw.githubusercontent.com' &&
+        uri.path.startsWith(
+          '/arsamfattahi7141-prog/last-move/',
+        );
   }
 
   Future<Directory> _cacheDirectory() async {
     final appDirectory = await getApplicationDocumentsDirectory();
+
     final directory = Directory(
       '${appDirectory.path}/$_cacheFolder',
     );
