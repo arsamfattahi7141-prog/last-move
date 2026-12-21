@@ -149,4 +149,101 @@ void main() {
     expect(result.data.vibrationEnabled, false);
     expect(result.data.controlSensitivity, 1.3);
   });
+
+  test('buys a trail and deducts its price', () async {
+    await saveService.save(
+      const GameSaveData(totalCoins: 500),
+    );
+
+    final result = await shopService.buyOrSelectTrail('mint');
+
+    expect(result.status, ShopResultStatus.purchased);
+    expect(result.data.totalCoins, 250);
+    expect(result.data.ownedTrails, contains('mint'));
+    expect(result.data.selectedTrailId, 'mint');
+
+    final saved = await saveService.load();
+    expect(saved.totalCoins, 250);
+    expect(saved.ownedTrails, contains('mint'));
+    expect(saved.selectedTrailId, 'mint');
+  });
+
+  test('rejects trail purchase when coins are insufficient', () async {
+    await saveService.save(
+      const GameSaveData(totalCoins: 100),
+    );
+
+    final result = await shopService.buyOrSelectTrail('mint');
+
+    expect(result.status, ShopResultStatus.insufficientCoins);
+    expect(result.data.totalCoins, 100);
+    expect(result.data.ownedTrails, ['none']);
+    expect(result.data.selectedTrailId, 'none');
+  });
+
+  test('selects an owned trail without charging again', () async {
+    await saveService.save(
+      const GameSaveData(
+        totalCoins: 500,
+        ownedTrails: ['none', 'mint'],
+        selectedTrailId: 'none',
+      ),
+    );
+
+    final result = await shopService.buyOrSelectTrail('mint');
+
+    expect(result.status, ShopResultStatus.selected);
+    expect(result.data.totalCoins, 500);
+    expect(result.data.selectedTrailId, 'mint');
+  });
+
+  test('does not charge when selected trail is already active', () async {
+    await saveService.save(
+      const GameSaveData(
+        totalCoins: 500,
+        ownedTrails: ['none', 'mint'],
+        selectedTrailId: 'mint',
+      ),
+    );
+
+    final result = await shopService.buyOrSelectTrail('mint');
+
+    expect(result.status, ShopResultStatus.alreadySelected);
+    expect(result.data.totalCoins, 500);
+  });
+
+  test('rejects unknown trail IDs', () async {
+    await saveService.save(
+      const GameSaveData(totalCoins: 500),
+    );
+
+    final result = await shopService.buyOrSelectTrail('unknown');
+
+    expect(result.status, ShopResultStatus.invalidTrail);
+    expect(result.data.totalCoins, 500);
+  });
+
+  test('preserves player data when buying a trail', () async {
+    await saveService.save(
+      const GameSaveData(
+        highScore: 900,
+        totalCoins: 500,
+        gamesPlayed: 7,
+        completedMissions: 3,
+        soundEnabled: false,
+        vibrationEnabled: false,
+        controlSensitivity: 1.3,
+      ),
+    );
+
+    final result = await shopService.buyOrSelectTrail('mint');
+
+    expect(result.status, ShopResultStatus.purchased);
+    expect(result.data.highScore, 900);
+    expect(result.data.gamesPlayed, 7);
+    expect(result.data.completedMissions, 3);
+    expect(result.data.soundEnabled, false);
+    expect(result.data.vibrationEnabled, false);
+    expect(result.data.controlSensitivity, 1.3);
+  });
 }
