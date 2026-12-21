@@ -1,6 +1,7 @@
 
 import '../game/game_save_data.dart';
 import '../game/skin_catalog.dart';
+import '../game/trail_catalog.dart';
 import 'save_service.dart';
 
 enum ShopResultStatus {
@@ -9,6 +10,7 @@ enum ShopResultStatus {
   alreadySelected,
   insufficientCoins,
   invalidSkin,
+  invalidTrail,
   invalidAmount,
   saveFailed,
 }
@@ -100,6 +102,67 @@ class ShopService {
     );
   }
 
+  Future<ShopOperationResult> buyOrSelectTrail(
+    String trailId,
+  ) async {
+    final matchingTrails = TrailCatalog.trails.where(
+      (item) => item.id == trailId,
+    );
+
+    if (matchingTrails.isEmpty) {
+      return ShopOperationResult(
+        status: ShopResultStatus.invalidTrail,
+        data: await _saveService.load(),
+      );
+    }
+
+    final trail = matchingTrails.first;
+    final currentData = await _saveService.load();
+
+    if (currentData.ownedTrails.contains(trailId)) {
+      if (currentData.selectedTrailId == trailId) {
+        return ShopOperationResult(
+          status: ShopResultStatus.alreadySelected,
+          data: currentData,
+        );
+      }
+
+      final updatedData = _copyData(
+        currentData,
+        selectedTrailId: trailId,
+      );
+
+      return _saveUpdatedData(
+        updatedData,
+        ShopResultStatus.selected,
+      );
+    }
+
+    if (currentData.totalCoins < trail.price) {
+      return ShopOperationResult(
+        status: ShopResultStatus.insufficientCoins,
+        data: currentData,
+      );
+    }
+
+    final updatedOwnedTrails = [
+      ...currentData.ownedTrails,
+      trailId,
+    ];
+
+    final updatedData = _copyData(
+      currentData,
+      totalCoins: currentData.totalCoins - trail.price,
+      ownedTrails: updatedOwnedTrails,
+      selectedTrailId: trailId,
+    );
+
+    return _saveUpdatedData(
+      updatedData,
+      ShopResultStatus.purchased,
+    );
+  }
+
   Future<ShopOperationResult> addCoins(int amount) async {
     if (amount <= 0) {
       return ShopOperationResult(
@@ -141,6 +204,7 @@ class ShopService {
       );
     } catch (_) {
       GameSaveData fallbackData;
+
       try {
         fallbackData = await _saveService.load();
       } catch (_) {
@@ -160,6 +224,8 @@ class ShopService {
     int? unlockedSkins,
     List<String>? ownedSkins,
     String? selectedSkinId,
+    List<String>? ownedTrails,
+    String? selectedTrailId,
   }) {
     return GameSaveData(
       schemaVersion: data.schemaVersion,
@@ -169,8 +235,8 @@ class ShopService {
       unlockedSkins: unlockedSkins ?? data.unlockedSkins,
       ownedSkins: ownedSkins ?? data.ownedSkins,
       selectedSkinId: selectedSkinId ?? data.selectedSkinId,
-      ownedTrails: data.ownedTrails,
-      selectedTrailId: data.selectedTrailId,
+      ownedTrails: ownedTrails ?? data.ownedTrails,
+      selectedTrailId: selectedTrailId ?? data.selectedTrailId,
       completedMissions: data.completedMissions,
       dailyMissionProgress: data.dailyMissionProgress,
       dailyMissionDate: data.dailyMissionDate,
