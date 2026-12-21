@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../game/game_save_data.dart';
 import '../game/skin_catalog.dart';
+import '../game/trail_catalog.dart';
 import '../services/shop_service.dart';
 import '../widgets/ad_banner_slot.dart';
 import '../widgets/rewarded_ad_button.dart';
@@ -36,7 +37,6 @@ class _ShopScreenState extends State<ShopScreen> {
   Future<void> _loadData() async {
     try {
       final result = await _shopService.loadData();
-
       if (!mounted) return;
 
       setState(() {
@@ -45,34 +45,31 @@ class _ShopScreenState extends State<ShopScreen> {
       });
     } catch (_) {
       if (!mounted) return;
-
-      setState(() {
-        _loading = false;
-      });
-
+      setState(() => _loading = false);
       _showMessage('بارگذاری اطلاعات ناموفق بود.');
     }
   }
 
-  bool _ownsSkin(String id) {
-    return _data.ownedSkins.contains(id);
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: surface,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   Future<void> _buyOrSelectSkin(SkinData skin) async {
     if (_busy) return;
 
-    setState(() {
-      _busy = true;
-    });
+    setState(() => _busy = true);
 
     try {
       final result = await _shopService.buyOrSelectSkin(skin.id);
-
       if (!mounted) return;
 
-      setState(() {
-        _data = result.data;
-      });
+      setState(() => _data = result.data);
 
       switch (result.status) {
         case ShopResultStatus.purchased:
@@ -89,6 +86,9 @@ class _ShopScreenState extends State<ShopScreen> {
         case ShopResultStatus.invalidSkin:
           _showMessage('این اسکین معتبر نیست.');
           break;
+        case ShopResultStatus.invalidTrail:
+          _showMessage('این افکت معتبر نیست.');
+          break;
         case ShopResultStatus.invalidAmount:
           _showMessage('مقدار سکه معتبر نیست.');
           break;
@@ -97,65 +97,78 @@ class _ShopScreenState extends State<ShopScreen> {
           break;
       }
     } catch (_) {
-      if (mounted) {
-        _showMessage('خطا در انجام عملیات فروشگاه.');
-      }
+      if (mounted) _showMessage('خطا در فروشگاه.');
     } finally {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-        });
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _buyOrSelectTrail(TrailData trail) async {
+    if (_busy) return;
+
+    setState(() => _busy = true);
+
+    try {
+      final result = await _shopService.buyOrSelectTrail(trail.id);
+      if (!mounted) return;
+
+      setState(() => _data = result.data);
+
+      switch (result.status) {
+        case ShopResultStatus.purchased:
+          _showMessage('افکت ${trail.name} خریداری شد.');
+          break;
+        case ShopResultStatus.selected:
+          _showMessage('افکت ${trail.name} فعال شد.');
+          break;
+        case ShopResultStatus.alreadySelected:
+          break;
+        case ShopResultStatus.insufficientCoins:
+          _showMessage('سکه کافی نداری.');
+          break;
+        case ShopResultStatus.invalidTrail:
+          _showMessage('این افکت معتبر نیست.');
+          break;
+        case ShopResultStatus.invalidSkin:
+          _showMessage('این اسکین معتبر نیست.');
+          break;
+        case ShopResultStatus.invalidAmount:
+          _showMessage('مقدار سکه معتبر نیست.');
+          break;
+        case ShopResultStatus.saveFailed:
+          _showMessage('ذخیره اطلاعات ناموفق بود.');
+          break;
       }
+    } catch (_) {
+      if (mounted) _showMessage('خطا در خرید افکت.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
   Future<bool> _handleRewardEarned(int amount) async {
     if (amount <= 0 || _busy) return false;
 
-    setState(() {
-      _busy = true;
-    });
+    setState(() => _busy = true);
 
     try {
       final result = await _shopService.addCoins(amount);
-
       if (!mounted) return false;
 
+      setState(() => _data = result.data);
+
       if (!result.succeeded) {
-        setState(() {
-          _data = result.data;
-        });
         _showMessage('افزودن سکه ناموفق بود.');
         return false;
       }
 
-      setState(() {
-        _data = result.data;
-      });
-
       return true;
     } catch (_) {
-      if (mounted) {
-        _showMessage('خطا در افزودن سکه‌ها.');
-      }
+      if (mounted) _showMessage('خطا در افزودن سکه‌ها.');
       return false;
     } finally {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-        });
-      }
+      if (mounted) setState(() => _busy = false);
     }
-  }
-
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: surface,
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
   }
 
   @override
@@ -168,10 +181,7 @@ class _ShopScreenState extends State<ShopScreen> {
         elevation: 0,
         title: const Text(
           'فروشگاه',
-          style: TextStyle(
-            fontWeight: FontWeight.w800,
-            letterSpacing: 0.4,
-          ),
+          style: TextStyle(fontWeight: FontWeight.w800),
         ),
       ),
       body: _loading
@@ -187,21 +197,55 @@ class _ShopScreenState extends State<ShopScreen> {
                   onRewardEarned: _handleRewardEarned,
                 ),
                 Expanded(
-                  child: GridView.builder(
+                  child: ListView(
                     padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
-                    itemCount: SkinCatalog.skins.length,
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 13,
-                      mainAxisSpacing: 13,
-                      childAspectRatio: 0.72,
-                    ),
-                    itemBuilder: (context, index) {
-                      return _buildSkinCard(
-                        SkinCatalog.skins[index],
-                      );
-                    },
+                    children: [
+                      _buildSectionTitle(
+                        'اسکین‌های توپ',
+                        'ظاهر توپت رو انتخاب کن.',
+                      ),
+                      const SizedBox(height: 12),
+                      GridView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: SkinCatalog.skins.length,
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 13,
+                          mainAxisSpacing: 13,
+                          childAspectRatio: 0.72,
+                        ),
+                        itemBuilder: (context, index) {
+                          return _buildSkinCard(
+                            SkinCatalog.skins[index],
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 28),
+                      _buildSectionTitle(
+                        'افکت نور توپ',
+                        'رد نور دلخواهت رو پشت توپ فعال کن.',
+                      ),
+                      const SizedBox(height: 12),
+                      GridView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: TrailCatalog.trails.length,
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 13,
+                          mainAxisSpacing: 13,
+                          childAspectRatio: 0.78,
+                        ),
+                        itemBuilder: (context, index) {
+                          return _buildTrailCard(
+                            TrailCatalog.trails[index],
+                          );
+                        },
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -226,7 +270,7 @@ class _ShopScreenState extends State<ShopScreen> {
           ),
           const SizedBox(height: 7),
           const Text(
-            'کلکسیون اسکین‌ها',
+            'کلکسیون اختصاصی',
             style: TextStyle(
               color: cream,
               fontSize: 23,
@@ -235,7 +279,7 @@ class _ShopScreenState extends State<ShopScreen> {
           ),
           const SizedBox(height: 5),
           Text(
-            'ظاهر توپت رو انتخاب کن و سبک خودت رو بساز.',
+            'اسکین و افکت مورد علاقه‌ات رو انتخاب کن.',
             style: TextStyle(
               color: cream.withValues(alpha: 0.65),
               fontSize: 12,
@@ -243,6 +287,30 @@ class _ShopScreenState extends State<ShopScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildSectionTitle(String title, String subtitle) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            color: cream,
+            fontSize: 19,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+        const SizedBox(height: 5),
+        Text(
+          subtitle,
+          style: TextStyle(
+            color: cream.withValues(alpha: 0.6),
+            fontSize: 11,
+          ),
+        ),
+      ],
     );
   }
 
@@ -330,56 +398,14 @@ class _ShopScreenState extends State<ShopScreen> {
   }
 
   Widget _buildSkinCard(SkinData skin) {
-    final owned = _ownsSkin(skin.id);
+    final owned = _data.ownedSkins.contains(skin.id);
     final selected = _data.selectedSkinId == skin.id;
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(11, 12, 11, 11),
-      decoration: BoxDecoration(
-        color: surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: selected
-              ? accent.withValues(alpha: 0.9)
-              : Colors.white.withValues(alpha: 0.09),
-          width: selected ? 1.7 : 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.2),
-            blurRadius: 12,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
+    return _cardContainer(
+      selected: selected,
       child: Column(
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                skin.id.toUpperCase(),
-                style: const TextStyle(
-                  color: Colors.white38,
-                  fontSize: 8,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1,
-                ),
-              ),
-              if (selected)
-                const Icon(
-                  Icons.verified_rounded,
-                  color: accent,
-                  size: 17,
-                )
-              else if (owned)
-                const Icon(
-                  Icons.check_circle_outline_rounded,
-                  color: Colors.white54,
-                  size: 16,
-                ),
-            ],
-          ),
+          _cardTopLabel(skin.id, selected, owned),
           Expanded(
             child: Center(
               child: Container(
@@ -409,16 +435,6 @@ class _ShopScreenState extends State<ShopScreen> {
                     ),
                   ],
                 ),
-                child: Center(
-                  child: Container(
-                    width: 15,
-                    height: 15,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white.withValues(alpha: 0.65),
-                    ),
-                  ),
-                ),
               ),
             ),
           ),
@@ -433,49 +449,208 @@ class _ShopScreenState extends State<ShopScreen> {
             ),
           ),
           const SizedBox(height: 5),
-          Text(
-            owned ? 'در کلکسیون تو' : '${skin.price} سکه',
-            style: TextStyle(
-              color: owned ? Colors.white54 : orange,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
+          _priceLabel(owned, skin.price),
           const SizedBox(height: 10),
-          SizedBox(
-            width: double.infinity,
-            height: 37,
-            child: ElevatedButton(
-              onPressed: _busy || selected
-                  ? null
-                  : () => _buyOrSelectSkin(skin),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: selected ? surface : accent,
-                foregroundColor: background,
-                disabledBackgroundColor:
-                    selected ? accent.withValues(alpha: 0.18) : surface,
-                disabledForegroundColor:
-                    selected ? accent : Colors.white38,
-                elevation: 0,
-                padding: EdgeInsets.zero,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(11),
-                ),
-              ),
-              child: Text(
-                selected
-                    ? 'انتخاب شده'
-                    : owned
-                        ? 'انتخاب اسکین'
-                        : 'خرید اسکین',
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
+          _actionButton(
+            selected: selected,
+            label: selected
+                ? 'انتخاب شده'
+                : owned
+                    ? 'انتخاب اسکین'
+                    : 'خرید اسکین',
+            onPressed: () => _buyOrSelectSkin(skin),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildTrailCard(TrailData trail) {
+    final owned = _data.ownedTrails.contains(trail.id);
+    final selected = _data.selectedTrailId == trail.id;
+    final disabled = trail.id == 'none';
+
+    return _cardContainer(
+      selected: selected,
+      child: Column(
+        children: [
+          _cardTopLabel(trail.id, selected, owned),
+          Expanded(
+            child: Center(
+              child: SizedBox(
+                height: 75,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (!disabled) ...[
+                      _trailDot(trail, 0.35, 0.45),
+                      const SizedBox(width: 5),
+                      _trailDot(trail, 0.6, 0.7),
+                      const SizedBox(width: 5),
+                    ],
+                    Container(
+                      width: 29,
+                      height: 29,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: disabled ? cream : trail.color,
+                        boxShadow: disabled
+                            ? []
+                            : [
+                                BoxShadow(
+                                  color: trail.glowColor,
+                                  blurRadius: 17,
+                                  spreadRadius: 3,
+                                ),
+                              ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Text(
+            trail.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: cream,
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 5),
+          _priceLabel(owned, trail.price),
+          const SizedBox(height: 10),
+          _actionButton(
+            selected: selected,
+            label: selected
+                ? 'فعال شده'
+                : owned
+                    ? 'فعال کردن'
+                    : 'خرید افکت',
+            onPressed: () => _buyOrSelectTrail(trail),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _trailDot(TrailData trail, double opacity, double scale) {
+    return Container(
+      width: 13 * scale,
+      height: 13 * scale,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: trail.color.withValues(alpha: opacity),
+        boxShadow: [
+          BoxShadow(
+            color: trail.glowColor.withValues(alpha: opacity),
+            blurRadius: 10,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _cardContainer({
+    required bool selected,
+    required Widget child,
+  }) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(11, 12, 11, 11),
+      decoration: BoxDecoration(
+        color: surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: selected
+              ? accent.withValues(alpha: 0.9)
+              : Colors.white.withValues(alpha: 0.09),
+          width: selected ? 1.7 : 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.2),
+            blurRadius: 12,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: child,
+    );
+  }
+
+  Widget _cardTopLabel(String id, bool selected, bool owned) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          id.toUpperCase(),
+          style: const TextStyle(
+            color: Colors.white38,
+            fontSize: 8,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1,
+          ),
+        ),
+        if (selected)
+          const Icon(
+            Icons.verified_rounded,
+            color: accent,
+            size: 17,
+          )
+        else if (owned)
+          const Icon(
+            Icons.check_circle_outline_rounded,
+            color: Colors.white54,
+            size: 16,
+          ),
+      ],
+    );
+  }
+
+  Widget _priceLabel(bool owned, int price) {
+    return Text(
+      owned ? 'در کلکسیون تو' : '$price سکه',
+      style: TextStyle(
+        color: owned ? Colors.white54 : orange,
+        fontSize: 11,
+        fontWeight: FontWeight.w600,
+      ),
+    );
+  }
+
+  Widget _actionButton({
+    required bool selected,
+    required String label,
+    required VoidCallback onPressed,
+  }) {
+    return SizedBox(
+      width: double.infinity,
+      height: 37,
+      child: ElevatedButton(
+        onPressed: _busy || selected ? null : onPressed,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: selected ? surface : accent,
+          foregroundColor: background,
+          disabledBackgroundColor:
+              selected ? accent.withValues(alpha: 0.18) : surface,
+          disabledForegroundColor:
+              selected ? accent : Colors.white38,
+          elevation: 0,
+          padding: EdgeInsets.zero,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(11),
+          ),
+        ),
+        child: Text(
+          label,
+          style: const TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
       ),
     );
   }
