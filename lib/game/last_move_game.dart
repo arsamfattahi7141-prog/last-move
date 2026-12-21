@@ -13,6 +13,7 @@ import '../services/mission_service.dart';
 import '../services/ad_service.dart';
 import '../services/ad_service_factory.dart';
 import 'skin_catalog.dart';
+import 'trail_catalog.dart';
 import 'ball.dart';
 import 'game_session.dart';
 import 'game_status.dart';
@@ -70,6 +71,10 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
       savedData.selectedSkinId,
     );
 
+    final selectedTrail = TrailCatalog.getById(
+      savedData.selectedTrailId,
+    );
+
     add(GameEnvironment());
 
     for (var i = 0; i < 7; i++) {
@@ -117,6 +122,7 @@ class LastMoveGame extends FlameGame with HasCollisionDetection {
       position: Vector2(size.x / 2, size.y * 0.80),
       onHit: handleBallHit,
       ballColor: selectedSkin.color,
+      trail: selectedTrail,
     );
 
     add(_ball!);
